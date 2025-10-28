@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>지니봇 챗화면</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 초기 화면 (클릭 전) -->
+  <div id="initial-screen">
+    <!-- 왼쪽 사이드바 -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <img src="./img/link.png" alt="천재교육센터" class="logo-icon">
+        </div>
+        <div class="user-profile">
+          <div class="profile-image">
+            <img src="./img/icon2.png" alt="사용자">
+          </div>
+          <div class="user-info">
+            <div class="user-name">임채훈</div>
+            <div class="user-role">학생</div>
+          </div>
+        </div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <div class="nav-item active">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+          </svg>
+          <span>홈</span>
+        </div>
+        <div class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5" />
+          </svg>
+          <span>클래스룸</span>
+        </div>
+        <div class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5a2.25 2.25 0 002.25-2.25m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5a2.25 2.25 0 012.25 2.25v7.5" />
+          </svg>
+          <span>출결</span>
+        </div>
+        <div class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+          </svg>
+          <span>이력서 관리</span>
+        </div>
+        <div class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.5c0 1.242 1.007 2.25 2.25 2.25h13.5c1.243 0 2.25-1.008 2.25-2.25V6.75c0-1.243-1.007-2.25-2.25-2.25H4.5c-1.243 0-2.25 1.007-2.25 2.25v9.75z" />
+          </svg>
+          <span>센터뉴스</span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="dropdown-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </div>
+      </nav>
+      
+      <div class="sidebar-bottom">
+        <div class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <span>마이페이지</span>
+        </div>
+        <div class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c-1.171-1.02-3.071-1.02-4.242 0s-1.171 2.673 0 3.694c1.171 1.02 3.071 1.02 4.242 0m5.121-3.694c1.171 1.02 1.171 2.673 0 3.694-1.171 1.02-3.071 1.02-4.242 0s-1.171-2.673 0-3.694c1.171-1.02 3.071-1.02 4.242 0" />
+          </svg>
+          <span>문의사항</span>
+        </div>
+        <div class="nav-item">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+          </svg>
+          <span>로그아웃</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 메인 콘텐츠 영역 -->
+    <div class="main-content">
+      <!-- 중앙 상단 -->
+      <div class="content-top">
+        <div class="page-title">홈</div>
+        
+        <div class="top-panels">
+          <!-- 공지사항 패널 -->
+          <div class="panel notices-panel">
+            <div class="panel-title">공지사항</div>
+            <div class="panel-content">
+              <div class="table-header">
+                <div class="col-no">순번</div>
+                <div class="col-title">제목</div>
+                <div class="col-author">작성자</div>
+                <div class="col-date">게시일</div>
+              </div>
+              <div class="table-row">
+                <div class="col-no">1</div>
+                <div class="col-title">
+                  <span class="tag must-read">필독</span>
+                  비콘 인식 장애, 시스템 장애 관련 출결 증빙 안내
+                </div>
+                <div class="col-author">김고헌</div>
+                <div class="col-date">2025년 08월 12일</div>
+              </div>
+              <div class="table-row">
+                <div class="col-no">2</div>
+                <div class="col-title">
+                  <span class="tag must-read">필독</span>
+                  지하철 지연에 따른 출결 처리 안내 (09:10분 이후 입실에 한해)
+                </div>
+                <div class="col-author">함은정</div>
+                <div class="col-date">2025년 07월 04일</div>
+              </div>
+              <div class="table-row">
+                <div class="col-no">3</div>
+                <div class="col-title">
+                  <span class="tag must-read">필독</span>
+                  예비군 연기 관련 안내
+                </div>
+                <div class="col-author">함은정</div>
+                <div class="col-date">2025년 04월 10일</div>
+              </div>
+              <div class="table-row">
+                <div class="col-no">4</div>
+                <div class="col-title">
+                  <span class="tag must-read">필독</span>
+                  수강증명서 양식
+                </div>
+                <div class="col-author">관리자</div>
+                <div class="col-date">2024년 11월 04일</div>
+              </div>
+              <div class="table-row">
+                <div class="col-no">5</div>
+                <div class="col-title">
+                  <span class="tag must-read">필독</span>
+                  훈련생 안내사항
+                </div>
+                <div class="col-author">관리자</div>
+                <div class="col-date">2024년 11월 04일</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 클래스 게시판 패널 -->
+          <div class="panel class-board-panel">
+            <div class="panel-title">클래스 게시판</div>
+            <div class="panel-content">
+              <div class="table-header">
+                <div class="col-no">순번</div>
+                <div class="col-title">제목</div>
+              </div>
+              <div class="table-row">
+                <div class="col-no">1</div>
+                <div class="col-title">
+                  <span class="tag must-read">필독</span>
+                  1:1 입사지원서류 컨설팅 일정 안내
+                </div>
+              </div>
+              <div class="table-row">
+                <div class="col-no">2</div>
+                <div class="col-title">
+                  <span class="tag must-read">필독</span>
+                  취업지원 일정 안내
+                </div>
+              </div>
+              <div class="table-row">
+                <div class="col-no">3</div>
+                <div class="col-title">[챗봇 프로젝트] 최종 결과물 제출</div>
+              </div>
+              <div class="table-row">
+                <div class="col-no">4</div>
+                <div class="col-title">[챗봇 프로젝트] 개발 계획서 제출</div>
+              </div>
+              <div class="table-row">
+                <div class="col-no">5</div>
+                <div class="col-title">[챗봇 프로젝트] 기획안 제출</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 중앙 하단 캘린더 -->
+      <div class="content-bottom">
+        <div class="calendar-section">
+          <div class="calendar-title">캘린더</div>
+          <div class="calendar-header">
+            <button class="calendar-nav-btn">‹</button>
+            <div class="calendar-month">2025년 10월</div>
+            <button class="calendar-nav-btn">›</button>
+          </div>
+          <div class="calendar-grid">
+            <div class="calendar-weekdays">
+              <div class="weekday">일</div>
+              <div class="weekday">월</div>
+              <div class="weekday">화</div>
+              <div class="weekday">수</div>
+              <div class="weekday">목</div>
+              <div class="weekday">금</div>
+              <div class="weekday">토</div>
+            </div>
+            <div class="calendar-days">
+              <div class="calendar-day other-month">28</div>
+              <div class="calendar-day other-month">29</div>
+              <div class="calendar-day other-month">30</div>
+              <div class="calendar-day">
+                <div class="day-number">1</div>
+                <div class="day-event holiday">국군의날</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">2</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">3</div>
+                <div class="day-event holiday">개천절</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">4</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">5</div>
+                <div class="day-event">취업지원 일정 안내</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">6</div>
+                <div class="day-event">취업지원 일정 안내</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">7</div>
+                <div class="day-event">취업지원 일정 안내</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">8</div>
+                <div class="day-event holiday">추석 연휴</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">9</div>
+                <div class="day-event holiday">쉬는 날 추석 연휴</div>
+                <div class="day-event holiday">한글날</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">10</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">11</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">12</div>
+                <div class="day-event">2차 이력서 자기소개서 및 포트폴리오 제출 일정 안내</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">13</div>
+                <div class="day-event">2차 이력서 자기소개서 및 포트폴리오 제출 일정 안내</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">14</div>
+                <div class="day-event">2차 이력서 자기소개서 및 포트폴리오 제출 일정 안내</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">15</div>
+                <div class="day-event assignment">[10.15(수) 과제] 바이브코딩_포트폴리오 만들기</div>
+                <div class="day-event assignment">[특강 안내] [선착순] IT업계 신입을 위한 포트폴리오 전략 A to Z 특강 신청 안내</div>
+              </div>
+              <div class="calendar-day">
+                <div class="day-number">16</div>
+                <div class="day-event assignment">[10. 16(목) 과제] 이력서 특강</div>
+                <div class="day-event assignment">[챗봇 프로젝트] 최종 결과물 제출</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 지니봇 아이콘 -->
+    <div class="genie-icon" onclick="openChatWindow()">
+    <img src="./img/icon2.png" alt="지니봇">
+    </div>
+  </div>
+
+  <!-- 모바일 프레임 (숨김 상태) -->
+  <div id="chat-window" class="hidden">
+
+    <!-- 상단 바 -->
+    <header>
+      천재 IT교육센터
+      <button id="close-button" class="close-btn">×</button>
+    </header>
+
+    <!-- 채팅 영역 -->
+    <main>
+      <!-- 챗봇 프로필 -->
+      <div class="chat-profile">
+        <img src="./img/icon2.png" alt="지니봇">
+        <div>
+          <div class="chat-name">지니봇</div>
+          <div class="chat-bubble">
+            <p><span class="bold">안녕하세요. 김주영님!</span><br>
+            저는 <span class="indigo">천재IT교육센터의 AI챗봇 &lt;지니봇&gt;</span>이에요.<br>
+            김주영님이 궁금한 점을 쉽고 빠르게 해결하실 수 있도록 도와드릴게요.<br>
+            지금 어떤 이야기를 나눠볼까요?</p>
+          </div>
+          <div class="chat-time">오후 4:27</div>
+        </div>
+      </div>
+
+      <!-- 선택 버튼 -->
+      <div class="button-container">
+        <button class="choice-button">지니에게 물어보기</button>
+        <button class="choice-button">휴가신청서 작성하기</button>
+        <button class="choice-button">기능 및 자료 검색하기</button>
+        <button class="choice-button">오늘 일정 확인하기</button>
+      </div>
+    </main>
+
+    <!-- 하단 입력창 -->
+    <footer>
+      <input type="text" placeholder="메세지를 입력해주세요." class="message-input">
+      <button class="send-button">
+        <img src="./img/paperplane-fill.png" alt="전송" class="send-icon">
+      </button>
+    </footer>
+
+    <!-- 하단 탭바 -->
+    <nav>
+      <button class="nav-button active">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20" class="nav-icon">
+          <path d="M10.707 1.293a1 1 0 0 0-1.414 0l-7 7A1 1 0 0 0 3 9h1v8a1 1 0 0 0 1 1h4v-5h2v5h4a1 1 0 0 0 1-1V9h1a1 1 0 0 0 .707-1.707l-7-7z"/>
+        </svg>
+        <span class="nav-text">홈</span>
+      </button>
+      <button class="nav-button">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+        </svg>
+        <span class="nav-text">대화</span>
+      </button>
+      <button class="nav-button">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 0 1 0 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 0 1 0-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281Z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+        </svg>
+        <span class="nav-text">설정</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- 채팅 기록 화면 (숨김 상태) -->
+  <div id="chat-history-window" class="hidden">
+    
+    <!-- 상단 바 -->
+    <header>
+      천재 IT교육센터
+      <button id="close-history-button" class="close-btn">×</button>
+    </header>
+
+    <!-- 채팅 기록 영역 -->
+    <main class="chat-history-main">
+      <div class="chat-history-title">대화</div>
+      
+      <!-- 채팅 내역 목록 -->
+      <div class="chat-history-list">
+        <div class="chat-history-item">
+          <div class="chat-history-avatar">
+            <img src="./img/icon2.png" alt="천재IT교육센터">
+          </div>
+          <div class="chat-history-content">
+            <div class="chat-history-header">
+              <span class="chat-history-sender">지니봇</span>
+              <span class="chat-history-time">3시간 전</span>
+            </div>
+            <div class="chat-history-message">
+              작성해주신 건의사항이 접수되었습니다. 건의해주신 부분에 대한 답변은...
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 새 문의하기 버튼 -->
+      <div class="new-inquiry-container">
+        <button class="new-inquiry-button">
+          <span>새 문의하기</span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="send-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+          </svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- 하단 탭바 -->
+    <nav>
+      <button class="nav-button">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20" class="nav-icon">
+          <path d="M10.707 1.293a1 1 0 0 0-1.414 0l-7 7A1 1 0 0 0 3 9h1v8a1 1 0 0 0 1 1h4v-5h2v5h4a1 1 0 0 0 1-1V9h1a1 1 0 0 0 .707-1.707l-7-7z"/>
+        </svg>
+        <span class="nav-text">홈</span>
+      </button>
+      <button class="nav-button active">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+        </svg>
+        <span class="nav-text">대화</span>
+      </button>
+      <button class="nav-button">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 0 1 0 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 0 1 0-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281Z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+        </svg>
+        <span class="nav-text">설정</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- 설정 화면 (숨김 상태) -->
+  <div id="settings-window" class="hidden">
+    
+    <!-- 상단 바 -->
+    <header>
+      천재 IT교육센터
+      <button id="close-settings-button" class="close-btn">×</button>
+    </header>
+
+    <!-- 설정 영역 -->
+    <main class="settings-main">
+      <div class="settings-title">설정</div>
+      
+      <!-- 설정 옵션 목록 -->
+      <div class="settings-list">
+        <!-- 언어 설정 -->
+        <div class="settings-item">
+          <div class="settings-item-left">
+            <div class="settings-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="icon-svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3s-4.5 4.03-4.5 9 2.015 9 4.5 9z" />
+              </svg>
+            </div>
+            <span class="settings-text">언어</span>
+          </div>
+          <div class="settings-item-right">
+            <span class="settings-value">한국어</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="arrow-icon">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- 구분선 -->
+        <div class="settings-divider"></div>
+
+        <!-- 메시지 번역 표시 -->
+        <div class="settings-item">
+          <div class="settings-item-left">
+            <div class="settings-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="icon-svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.5c0 1.242 1.007 2.25 2.25 2.25h13.5c1.243 0 2.25-1.008 2.25-2.25V6.75c0-1.243-1.007-2.25-2.25-2.25H4.5c-1.243 0-2.25 1.007-2.25 2.25v9.75z" />
+              </svg>
+            </div>
+            <span class="settings-text">메시지 번역 표시</span>
+          </div>
+          <div class="settings-item-right">
+            <div class="toggle-switch active">
+              <div class="toggle-slider"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 구분선 -->
+        <div class="settings-divider"></div>
+
+        <!-- 알림음 -->
+        <div class="settings-item">
+          <div class="settings-item-left">
+            <div class="settings-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="icon-svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+              </svg>
+            </div>
+            <span class="settings-text">알림음</span>
+          </div>
+          <div class="settings-item-right">
+            <div class="toggle-switch active">
+              <div class="toggle-slider"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 하단 탭바 -->
+    <nav>
+      <button class="nav-button">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20" class="nav-icon">
+          <path d="M10.707 1.293a1 1 0 0 0-1.414 0l-7 7A1 1 0 0 0 3 9h1v8a1 1 0 0 0 1 1h4v-5h2v5h4a1 1 0 0 0 1-1V9h1a1 1 0 0 0 .707-1.707l-7-7z"/>
+        </svg>
+        <span class="nav-text">홈</span>
+      </button>
+      <button class="nav-button">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+        </svg>
+        <span class="nav-text">대화</span>
+      </button>
+      <button class="nav-button active">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 0 1 0 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 0 1 0-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281Z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+        </svg>
+        <span class="nav-text">설정</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script src="script.js"></script>
+
+</body>
+</html>

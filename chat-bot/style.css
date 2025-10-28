@@ -1,0 +1,1077 @@
+/* 기본 스타일 */
+body {
+  background-color: #f3f4f6;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* 초기 화면 */
+#initial-screen {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f3f4f6;
+}
+
+/* 왼쪽 사이드바 */
+.sidebar {
+  width: 240px;
+  height: 643.2px;
+  flex-shrink: 0;
+  border-right: 0.8px solid #EAEAEB;
+  background: #FFF;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  padding: 20px;
+  border-bottom: 1px solid #EAEAEB;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.logo-icon {
+  width: 133px;
+  height: 24px;
+}
+
+.logo-text {
+  font-size: 18px;
+  font-weight: bold;
+  color: #000000;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-image {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.profile-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-info {
+  flex: 1;
+}
+
+.user-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #000000;
+  margin-bottom: 2px;
+}
+
+.user-role {
+  font-size: 14px;
+  color: #666666;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nav-item {
+  display: flex;
+  width: 207.2px;
+  height: 32px;
+  padding: 6px 15px;
+  justify-content: flex-start;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  gap: 12px;
+}
+
+.nav-item:hover {
+  background-color: #f8f9fa;
+}
+
+.nav-item.active {
+  background-color: #f0f0f0;
+  border: 1px solid #EAEAEB;
+}
+
+.nav-item:not(.active) {
+  border: none;
+}
+
+.nav-icon {
+  width: 20px;
+  height: 20px;
+  color: #737379;
+}
+
+.nav-item span {
+  font-size: 16px;
+  font-weight: 400;
+  color: #737379;
+}
+
+.dropdown-icon {
+  width: 16px;
+  height: 16px;
+  color: #737379;
+  margin-left: auto;
+}
+
+.sidebar-bottom {
+  padding: 20px 0;
+  border-top: 1px solid #EAEAEB;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* 메인 콘텐츠 영역 */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #f3f4f6;
+}
+
+.content-top {
+  width: 1280.8px;
+  height: auto;
+  flex-shrink: 0;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #000000;
+  margin-bottom: 20px;
+}
+
+.top-panels {
+  display: flex;
+  gap: 20px;
+  height: auto;
+}
+
+.panel {
+  flex: 1;
+  background-color: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  height: auto;
+}
+
+.panel-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #000000;
+  margin-bottom: 16px;
+}
+
+.panel-content {
+  height: auto;
+  overflow-y: visible;
+}
+
+.table-header {
+  display: flex;
+  padding: 12px 0;
+  border-bottom: 2px solid #EAEAEB;
+  font-weight: bold;
+  color: #333333;
+}
+
+.table-row {
+  display: flex;
+  padding: 12px 0;
+  border-bottom: 1px solid #EAEAEB;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.col-no {
+  width: 60px;
+  text-align: center;
+}
+
+.col-title {
+  flex: 1;
+  padding: 0 12px;
+}
+
+.col-author {
+  width: 100px;
+  text-align: center;
+}
+
+.col-date {
+  width: 120px;
+  text-align: center;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-right: 8px;
+}
+
+.tag.must-read {
+  background-color: #8B5CF6;
+  color: white;
+}
+
+.content-bottom {
+  flex: 1;
+  padding: 20px;
+}
+
+.calendar-section {
+  background-color: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.calendar-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #000000;
+  margin-bottom: 16px;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.calendar-nav-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: #666666;
+}
+
+.calendar-month {
+  background-color: #f0f0f0;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.calendar-grid {
+  border: 1px solid #EAEAEB;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background-color: #f8f9fa;
+}
+
+.weekday {
+  padding: 12px;
+  text-align: center;
+  font-weight: 600;
+  color: #666666;
+  border-right: 1px solid #EAEAEB;
+}
+
+.weekday:last-child {
+  border-right: none;
+}
+
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.calendar-day {
+  min-height: 80px;
+  padding: 8px;
+  border-right: 1px solid #EAEAEB;
+  border-bottom: 1px solid #EAEAEB;
+  position: relative;
+}
+
+.calendar-day:nth-child(7n) {
+  border-right: none;
+}
+
+.calendar-day.other-month {
+  color: #CCCCCC;
+}
+
+.day-number {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.day-event {
+  font-size: 12px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  margin-bottom: 2px;
+  background-color: #FFF3CD;
+  color: #856404;
+}
+
+.day-event.holiday {
+  background-color: #F8D7DA;
+  color: #721C24;
+}
+
+.day-event.assignment {
+  background-color: #D1ECF1;
+  color: #0C5460;
+}
+
+/* 지니봇 아이콘 */
+.genie-icon {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  z-index: 1000;
+}
+
+.genie-icon:hover {
+  transform: scale(1.05);
+}
+
+.genie-icon img {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* 초기 이미지 스타일 */
+#initial-image {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 1000;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+#initial-image:hover {
+  transform: scale(1.05);
+}
+
+#initial-image:active {
+  transform: scale(0.95);
+}
+
+#initial-image img {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  pointer-events: none;
+}
+
+/* 대화창 스타일 */
+#chat-window {
+  width: 375px;
+  height: 667px;
+  background-color: white;
+  border-radius: 20px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e5e7eb;
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 1000;
+}
+
+#chat-window.hidden {
+  display: none;
+}
+
+/* 채팅 기록 화면 스타일 */
+#chat-history-window {
+  width: 375px;
+  height: 667px;
+  background-color: white;
+  border-radius: 20px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e5e7eb;
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 1000;
+}
+
+#chat-history-window.hidden {
+  display: none;
+}
+
+/* 설정 화면 스타일 */
+#settings-window {
+  width: 375px;
+  height: 667px;
+  background-color: white;
+  border-radius: 20px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e5e7eb;
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 1000;
+}
+
+#settings-window.hidden {
+  display: none;
+}
+
+/* 설정 메인 영역 */
+.settings-main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+  background-color: white;
+}
+
+/* 설정 제목 */
+.settings-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #000000;
+  padding: 20px 0 0 20px;
+  margin: 0;
+}
+
+/* 설정 목록 */
+.settings-list {
+  padding: 20px 0;
+  width: 96%;
+  margin: 0 auto;
+}
+
+/* 설정 아이템 */
+.settings-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 12px;
+  cursor: pointer;
+}
+
+.settings-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-item-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 설정 아이콘 */
+.settings-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-icon .icon-svg {
+  width: 24px;
+  height: 24px;
+  color: #666666;
+}
+
+/* 설정 텍스트 */
+.settings-text {
+  font-size: 16px;
+  color: #000000;
+  font-weight: 500;
+}
+
+/* 설정 값 */
+.settings-value {
+  font-size: 16px;
+  color: #666666;
+}
+
+/* 화살표 아이콘 */
+.settings-item-right .arrow-icon {
+  width: 16px;
+  height: 16px;
+  color: #CCCCCC;
+}
+
+/* 구분선 */
+.settings-divider {
+  height: 1px;
+  background-color: #E5E5E5;
+  margin: 0 20px;
+}
+
+/* 토글 스위치 */
+.toggle-switch {
+  width: 40px;
+  height: 24px;
+  background-color: #CCCCCC;
+  border-radius: 12px;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.toggle-switch.active {
+  background-color: #4CAF50;
+}
+
+.toggle-slider {
+  width: 20px;
+  height: 20px;
+  background-color: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.toggle-switch.active .toggle-slider {
+  transform: translateX(16px);
+}
+
+/* 채팅 기록 메인 영역 */
+.chat-history-main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+  background-color: white;
+  position: relative;
+}
+
+/* 채팅 기록 제목 */
+.chat-history-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #000000;
+  padding: 20px 0 0 20px;
+  margin: 0;
+}
+
+/* 채팅 내역 목록 */
+.chat-history-list {
+  padding: 20px;
+  padding-bottom: 120px;
+  flex: 1;
+}
+
+/* 채팅 내역 아이템 */
+.chat-history-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  margin-bottom: 8px;
+}
+
+.chat-history-item:hover {
+  background-color: #ECE9FF;
+}
+
+/* 채팅 내역 아바타 */
+.chat-history-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.chat-history-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 채팅 내역 내용 */
+.chat-history-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 채팅 내역 헤더 */
+.chat-history-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.chat-history-sender {
+  font-size: 14px;
+  font-weight: bold;
+  color: #000000;
+}
+
+.chat-history-time {
+  font-size: 12px;
+  color: #A0A0A0;
+}
+
+/* 채팅 내역 메시지 */
+.chat-history-message {
+  font-size: 14px;
+  color: #000000;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+
+
+/* 새 문의하기 컨테이너 */
+.new-inquiry-container {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 40px);
+  display: flex;
+  justify-content: center;
+}
+
+/* 새 문의하기 버튼 */
+.new-inquiry-button {
+  background: linear-gradient(135deg, #5C00FF 0%, #4A26FF 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 16px 24px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.2s ease;
+  box-shadow: 0 4px 12px rgba(92, 0, 255, 0.3);
+}
+
+.new-inquiry-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(92, 0, 255, 0.4);
+}
+
+.new-inquiry-button .send-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* 상단 바 */
+header {
+  background-color: #5C00FF;
+  color: white;
+  text-align: center;
+  padding: 0;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16.2px;
+  font-weight: bold;
+  position: relative;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* 닫기 버튼 */
+.close-btn {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.25rem;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 50%;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.close-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* 채팅 영역 */
+main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+  background-color: white;
+}
+
+/* 챗봇 프로필 */
+.chat-profile {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 20px 0 0 16px;
+}
+
+.chat-profile img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.chat-name {
+  font-size: 14.4px;
+  font-weight: bold;
+  color: #000000;
+  margin-bottom: 8px;
+}
+
+.chat-bubble {
+  background-color: #F2F2F2;
+  padding: 12px 16px;
+  border-radius: 12px;
+  box-shadow: none;
+  font-size: 13.5px;
+  line-height: 1.5;
+  border: none;
+  max-width: calc(100% - 80px);
+  margin: 10px 16px 0 0;
+}
+
+.chat-bubble p {
+  margin: 0;
+}
+
+.chat-bubble .bold {
+  font-weight: bold;
+  color: #000000;
+}
+
+.chat-bubble .indigo {
+  color: #5C00FF;
+  font-weight: bold;
+}
+
+.chat-time {
+  font-size: 10.8px;
+  color: #A0A0A0;
+  text-align: right;
+  margin-top: 4px;
+  margin-right: 16px;
+}
+
+/* 선택 버튼 */
+.button-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0 56px;
+  padding: 0;
+  justify-content: flex-start;
+}
+
+/* 새로운 버튼 컨테이너 */
+.new-button-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0 56px;
+  padding: 0;
+  justify-content: flex-start;
+}
+
+/* 진로·취업 관련 버튼 컨테이너 */
+.career-button-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0 56px;
+  padding: 0;
+  justify-content: flex-start;
+}
+
+/* 건의사항 전송 후 버튼 컨테이너 */
+.post-suggestion-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0 56px;
+  padding: 0;
+  justify-content: flex-start;
+}
+
+/* 휴가신청서 전송 후 버튼 컨테이너 */
+.leave-application-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0 56px;
+  padding: 0;
+  justify-content: flex-start;
+}
+
+/* 교육과정 관련 버튼 컨테이너 */
+.education-course-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0 56px;
+  padding: 0;
+  justify-content: flex-start;
+}
+
+/* 행정업무 관련 버튼 컨테이너 */
+.administrative-work-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0 56px;
+  padding: 0;
+  justify-content: flex-start;
+}
+
+.choice-button {
+  border: 1px solid #D0D0D0;
+  border-radius: 9999px;
+  padding: 8px 16px;
+  font-size: 12.6px;
+  font-weight: bold;
+  background-color: white;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  height: 36px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: fit-content;
+  flex: 0 0 auto;
+}
+
+.choice-button:hover {
+  background-color: #f3f4f6;
+}
+
+/* 돌아가기 버튼 특별 스타일 */
+.choice-button.go-back {
+  color: #4A26FF;
+}
+
+/* 사용자 메시지 */
+.user-message {
+  display: flex;
+  justify-content: flex-end;
+  margin: 16px 16px 0 0;
+}
+
+.user-message .chat-bubble {
+  background-color: #4A26FF;
+  color: white;
+  margin: 0;
+  max-width: 80%;
+  height: 42px;
+  border-radius: 15px 5px 15px 15px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+}
+
+.user-message .chat-time {
+  color: #A0A0A0;
+  text-align: right;
+  margin-top: 4px;
+  margin-right: 0;
+}
+
+/* 챗봇 응답 */
+.bot-response {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 0 16px;
+}
+
+.bot-response img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.bot-response .chat-bubble {
+  background-color: #F2F2F2;
+  color: #000000;
+  margin: 0;
+  max-width: calc(100% - 80px);
+}
+
+/* 하단 입력창 */
+footer {
+  border-top: none;
+  background-color: white;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.message-input {
+  flex: 1;
+  font-size: 13.5px;
+  border: none;
+  border-radius: 25px;
+  padding: 12px 50px 12px 16px;
+  outline: none;
+  background-color: #F2F2F2;
+  height: 50px;
+  box-sizing: border-box;
+}
+
+.message-input:focus {
+  outline: none;
+}
+
+.send-button {
+  padding: 0;
+  color: #606060;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  background: none;
+  border: none;
+  position: absolute;
+  right: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.send-button:hover {
+  color: #5C00FF;
+}
+
+.send-icon {
+  width: 20px;
+  height: 20px;
+  transform: translateY(2px);
+  filter: brightness(0) saturate(100%) invert(62%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(100%) contrast(100%);
+}
+
+/* 하단 탭바 */
+nav {
+  display: flex;
+  justify-content: space-around;
+  border-top: none;
+  background-color: white;
+  padding: 0;
+  height: 64px;
+}
+
+.nav-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  justify-content: center;
+  flex: 1;
+  color: #606060;
+}
+
+.nav-button.active {
+  color: #5C00FF !important;
+}
+
+.nav-button.active .nav-icon {
+  color: #5C00FF !important;
+}
+
+.nav-button.active .nav-text {
+  color: #5C00FF !important;
+}
+
+.nav-button:not(.active) {
+  color: #606060;
+}
+
+.nav-button:not(.active):hover {
+  color: #5C00FF;
+}
+
+.nav-icon {
+  width: 28px;
+  height: 28px;
+  color: #606060;
+}
+
+.nav-text {
+  font-size: 10.8px;
+  margin-top: 4px;
+  font-weight: normal;
+  color: #606060;
+}
