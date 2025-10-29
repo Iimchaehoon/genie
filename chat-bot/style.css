@@ -1,3 +1,223 @@
+/* =========================================================
+   [폼 포함 말풍선] 안쪽으로 입력박스가 튀어나오지 않도록 고정
+   - HTML/JS 수정 금지 → :has(form)만 사용
+   - 다른 말풍선에는 영향 없음
+   ========================================================= */
+
+/* 말풍선 자체: 살짝 넓히고 넘침 방지 */
+.bot-response .chat-bubble:has(form) {
+  max-width: 420px;             /* 가로 여유 */
+  padding: 14px 16px 16px 16px; /* 안쪽 여백 */
+  border-radius: 16px;
+  background: #F7F7FF;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  overflow: hidden;              /* 내부 요소가 밖으로 새지 않게 */
+  box-sizing: border-box;
+}
+
+/* 폼은 버블 폭에 100%로 맞춤(기존 350px 한계 제거) */
+.bot-response .chat-bubble:has(form) form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0;                     /* 바깥으로 밀어내는 여백 제거 */
+  box-sizing: border-box;
+}
+
+/* 입력 요소(날짜/텍스트영역) 버블 안에서 꽉 차게 */
+.bot-response .chat-bubble:has(form) input[type="date"],
+.bot-response .chat-bubble:has(form) textarea {
+  width: 100% !important;        /* 기존 60~80% 규칙 덮어쓰기 */
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+/* 버튼 줄도 버블 안쪽 정렬 */
+.bot-response .chat-bubble:has(form) .genie-form-actions,
+.bot-response .chat-bubble:has(form) form .actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;               /* 좁을 때 줄바꿈 */
+}
+
+/* 모바일: 화면 폭에 자연스럽게 꽉 차 보이도록 */
+@media (max-width: 420px) {
+  .bot-response .chat-bubble:has(form) {
+    max-width: 95%;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   [폼 포함 말풍선만] 가로 영역 확대 + 내부 요소 정렬
+   ※ HTML/JS 수정 금지 → :has(form)만 사용
+   ───────────────────────────────────────────── */
+
+/* 1) 폼이 들어간 말풍선만 살짝 넓히고, 패딩을 늘려 내용이 감싸지도록 */
+.bot-response .chat-bubble:has(form) {
+  /* 기존 말풍선 공통 규칙은 유지, 폼 버블만 소폭 확장 */
+  max-width: 420px;               /* 가로 영역 조금 확대 */
+  padding: 14px 18px 16px 18px;   /* 좌우 여백 소폭 증가 */
+  border-radius: 16px;
+  background: #F7F7FF;            /* 아주 연한 톤(기존 톤과 자연스럽게 어울림) */
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+/* 2) 말풍선 내부의 폼 너비는 버블 폭에 맞춤 */
+.bot-response .chat-bubble:has(form) form {
+  width: 100%;
+}
+
+/* 3) 입력 요소(날짜/텍스트영역)가 버블 안에서 가로로 꽉 차도록 */
+.bot-response .chat-bubble:has(form) input[type="date"],
+.bot-response .chat-bubble:has(form) textarea {
+  width: 100%;            /* 기존 60% 등 제한 해제 */
+  max-width: 100%;
+  box-sizing: border-box; /* padding 포함 너비 계산 */
+}
+
+/* 4) 모바일에서 버블이 화면에 자연스럽게 꽉 차 보이도록 */
+@media (max-width: 420px) {
+  .bot-response .chat-bubble:has(form) {
+    max-width: 95%;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   Genie Chat: 상담/건의 폼 전용 스타일
+   (범위 좁힘: bot-response > chat-bubble 내부만)
+   ───────────────────────────────────────────── */
+.bot-response .chat-bubble form {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+  max-width: 350px;
+}
+
+.bot-response .chat-bubble form label {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #333;
+}
+
+/* 날짜(연-월-일) 입력 박스 */
+.bot-response .chat-bubble input[type="date"] {
+  width: 80%;
+  padding: 10px 12px;
+  border: 1px solid #e2e2e7;
+  border-radius: 10px;
+  background: #fff;
+  outline: none;
+  font-size: 14px;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.bot-response .chat-bubble input[type="date"]:hover {
+  border-color: #cfd2f0;
+  background: #fafbff;
+}
+
+.bot-response .chat-bubble input[type="date"]:focus {
+  border-color: #6e7bff;
+  box-shadow: 0 0 0 3px rgba(110,123,255,0.15);
+}
+
+/* 상세 내용(건의함) 텍스트 박스 */
+.bot-response .chat-bubble textarea {
+  width: 60%;
+  min-height: 90px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid #e2e2e7;
+  border-radius: 12px;
+  background: #fff;
+  outline: none;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+
+.bot-response .chat-bubble textarea::placeholder {
+  color: #9aa0b6;
+}
+
+.bot-response .chat-bubble textarea:hover {
+  border-color: #cfd2f0;
+  background: #fafbff;
+}
+
+.bot-response .chat-bubble textarea:focus {
+  border-color: #6e7bff;
+  box-shadow: 0 0 0 3px rgba(110,123,255,0.15);
+}
+
+
+/* 제출/취소 버튼 컨테이너(가로 정렬) */
+.bot-response .chat-bubble .genie-form-actions,
+.bot-response .chat-bubble form .actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+/* 공통 버튼 스타일(제출/취소) */
+.bot-response .chat-bubble button,
+.bot-response .chat-bubble input[type="submit"],
+.bot-response .chat-bubble input[type="button"] {
+  border: none;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform .06s ease, box-shadow .12s ease, background-color .12s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+
+/* 제출 버튼(프라이머리) */
+.bot-response .chat-bubble button[type="submit"],
+.bot-response .chat-bubble .btn-submit {
+  background: #6e7bff;
+  color: #fff;
+}
+
+.bot-response .chat-bubble button[type="submit"]:hover,
+.bot-response .chat-bubble .btn-submit:hover {
+  background: #5f6eec;
+}
+
+.bot-response .chat-bubble button[type="submit"]:active,
+.bot-response .chat-bubble .btn-submit:active {
+  transform: translateY(1px);
+}
+
+/* 취소 버튼(세컨더리) */
+.bot-response .chat-bubble .btn-cancel,
+.bot-response .chat-bubble button[type="button"] {
+  background: #f1f3f9;
+  color: #3a3f55;
+}
+
+.bot-response .chat-bubble .btn-cancel:hover,
+.bot-response .chat-bubble button[type="button"]:hover {
+  background: #e7eaf5;
+}
+
+.bot-response .chat-bubble .btn-cancel:active,
+.bot-response .chat-bubble button[type="button"]:active {
+  transform: translateY(1px);
+}
+
+
+/* 모바일 대응 */
+@media (max-width: 420px) {
+  .bot-response .chat-bubble form { max-width: 100%; }
+}
 /* 기본 스타일 */
 body {
   background-color: #f3f4f6;
@@ -1075,3 +1295,40 @@ nav {
   font-weight: normal;
   color: #606060;
 }
+/* ── 폼 들어간 말풍선만 살짝 넓히고(가로 확장), 내부 여백을 늘림 ── */
+.bot-response .chat-bubble:has(form) {
+  max-width: 400px;            /* 기존 버블보다 소폭 확장 */
+  padding: 12px 18px 14px 18px;/* 좌우 여백 살짝 증가 */
+  border-radius: 18px;
+  background: #F7F7FF;         /* 아주 연한 톤으로 폼과 자연스럽게 구분 */
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+/* 말풍선 안 폼의 요소들이 버블 폭에 자연스럽게 맞물리도록 */
+.bot-response .chat-bubble:has(form) form {
+  width: 100%;
+}
+
+/* 텍스트영역/날짜 입력이 버블 안쪽 폭을 꽉 채우게 (기존 60% → 100%) */
+.bot-response .chat-bubble:has(form) textarea {
+  width: 70%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.bot-response .chat-bubble:has(form) input[type="date"] {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 모바일 대응: 화면이 좁을 때는 버블이 화면에 꽉 차 보이도록 */
+@media (max-width: 420px) {
+  .bot-response .chat-bubble:has(form) {
+    max-width: 95%;
+  }
+}
+consult-text{
+  width: 70%;
+}
+/* 오늘 일정 강조 (텍스트만 붉게) */
+.today-highlight { color: #e11d48 !important; font-weight: 700; }

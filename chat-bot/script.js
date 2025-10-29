@@ -12,6 +12,11 @@ function openChatWindow() {
     }
 }
 
+// 전역 바인딩(인라인 onclick에서 호출 가능하도록)
+if (typeof window !== 'undefined') {
+    window.openChatWindow = openChatWindow;
+}
+
 // 페이지 로드 시 실행
 document.addEventListener('DOMContentLoaded', function() {
     console.log('페이지 로드 완료');
@@ -68,18 +73,28 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // 휴가신청서 작성하기 버튼 클릭 처리
     function handleLeaveApplication() {
-        // 사용자 메시지 추가
+        // 사용자 메시지 추가 (기존 UI 유지)
         addUserMessage('휴가신청서 작성하기');
-        
-        // 챗봇 응답 추가 (약간의 지연 후)
-        setTimeout(() => {
-            addBotResponse('제출하고자 하는 휴가신청서의 기간을 입력해주세요.<br>YYYY-MM-DD 혹은 YYYYMMDD 형태로 입력해주세요.');
-            
-            // 메시지 입력창 활성화 (지니봇 응답 직후)
-            setTimeout(() => {
-                activateLeaveApplicationInput();
-            }, 200);
-        }, 500);
+
+        // 서버에 트리거 전달 → 표준 안내 문구를 서버가 응답
+        (async () => {
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: '휴가신청서' })
+                });
+                const data = await res.json();
+                const answer = data && data.answer ? data.answer : '잠시 후 다시 시도해 주세요.';
+                if (typeof addBotResponse === 'function') {
+                    addBotResponse(answer);
+                }
+            } catch (e) {
+                if (typeof addBotResponse === 'function') {
+                    addBotResponse('오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+                }
+            }
+        })();
     }
     
     // 오늘 일정 확인하기 버튼 클릭 처리
@@ -820,14 +835,96 @@ document.addEventListener('DOMContentLoaded', function() {
         sendButton.addEventListener('click', sendMessage);
     }
     
-    // 메시지 전송 함수
-    function sendMessage() {
+    // 메시지 전송 함수 (GPT 연결)
+    async function sendMessage() {
+        const messageInput = document.querySelector('.message-input');
+        const main = document.querySelector('main');
+        if (!messageInput || !main) return;
+
         const message = messageInput.value.trim();
-        if (message) {
-            console.log('전송된 메시지:', message);
-            // 여기에 메시지 전송 로직 추가 가능
-            messageInput.value = '';
+        if (!message) return;
+
+        // 1) 사용자 버블 추가 (기존 UI 스타일 그대로)
+        // 재사용: addUserMessage는 파일 내에 이미 정의되어 있음
+        if (typeof addUserMessage === 'function') {
+            addUserMessage(message);
+        } else {
+            // 혹시 몰라서 최소 폴백
+            const userMessageDiv = document.createElement('div');
+            userMessageDiv.className = 'user-message';
+            const currentTime = new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit', hour12:true });
+            userMessageDiv.innerHTML = `
+              <div>
+                <div class="chat-bubble">${message}</div>
+                <div class="chat-time">${currentTime}</div>
+              </div>
+            `;
+            main.appendChild(userMessageDiv);
+            main.scrollTop = main.scrollHeight;
         }
+
+        // 2) 입력창 초기화
+        messageInput.value = '';
+
+        // 3) 서버 호출 전에 학원 데이터 매핑 시도 (페이지/Q&A)
+        try {
+            await loadAcademyData();
+            // (1) 페이지 링크 우선 응답
+            const pageAns = findPageLink(message);
+            if (pageAns) {
+                if (typeof addBotResponse === 'function') {
+                    addBotResponse(`요청하신 자료는 ${pageAns} 에서 확인할 수 있어요.`);
+                }
+                return;
+            }
+            // (2) Q&A 매칭 응답
+            const qnaAns = findQnaAnswer(message);
+            if (qnaAns) {
+                if (typeof addBotResponse === 'function') addBotResponse(qnaAns);
+                return;
+            }
+        } catch(e) {
+            console.warn('data match skipped', e);
+        }
+
+        // 4) 서버에 /api/chat 호출 → GPT 응답 받아서 봇 버블 추가
+        (async () => {
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                const data = await res.json();
+
+                const answer = data && data.answer ? data.answer : '답변을 가져오지 못했습니다.';
+
+                // 재사용: addBotResponse는 파일 내에 이미 정의되어 있음
+                if (typeof addBotResponse === 'function') {
+                    addBotResponse(answer);
+                } else {
+                    // 폴백
+                    const botDiv = document.createElement('div');
+                    botDiv.className = 'bot-response';
+                    const currentTime = new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit', hour12:true });
+                    botDiv.innerHTML = `
+                      <img src="./img/icon2.png" alt="지니봇">
+                      <div>
+                        <div class="chat-name">지니봇</div>
+                        <div class="chat-bubble"><p>${answer}</p></div>
+                        <div class="chat-time">${currentTime}</div>
+                      </div>
+                    `;
+                    main.appendChild(botDiv);
+                    main.scrollTop = main.scrollHeight;
+                }
+
+            } catch (e) {
+                if (typeof addBotResponse === 'function') {
+                    addBotResponse('오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+                }
+            }
+        })();
     }
     
     // 네비게이션 버튼 이벤트
@@ -945,3 +1042,462 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
+// --- ADD: 데이터 캐시 ---
+let __QNA = null;      // [{question, answer, ...}] 구조 평탄화 예정
+let __PAGES = [];      // [{page, url}]
+
+// --- ADD: 데이터 로딩 ---
+async function loadAcademyData() {
+  if (!__QNA) {
+    const r1 = await fetch('/api/data/qna');
+    __QNA = await r1.json();
+  }
+  if (!__PAGES.length) {
+    const r2 = await fetch('/api/data/notices');
+    const j = await r2.json();
+    __PAGES = (j.items || []).map(x => ({
+      page: (x.page || '').trim(),
+      url:  (x.url  || '').trim()
+    }));
+  }
+}
+
+// --- ADD: 정규화/매칭 ---
+function norm(s) {
+  return (s || '').toLowerCase().replace(/\s+/g, '').replace(/[^\w가-힣]/g, '');
+}
+function simpleIncludes(q, t) { return norm(t).includes(norm(q)); }
+
+function makeLink(url, text) {
+  const t = text || url;
+  return `<a href="${url}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+}
+
+function findQnaAnswer(userMsg) {
+  const buckets = Object.values(__QNA || {});
+  const flat = buckets.flatMap(arr => arr).filter(Boolean);
+  const msg = norm(userMsg);
+
+  let best = flat.find(x => simpleIncludes(x.question, userMsg));
+  if (!best) best = flat.find(x => norm(x.question).includes(msg));
+  if (!best) {
+    const toks = msg.split(/(,|\.|;|·|과|및|그리고)/g).filter(w=>w && w.length>=2);
+    best = flat.find(x => toks.some(k => norm(x.question).includes(k)));
+  }
+  return best ? best.answer : null;
+}
+
+function findPageLink(userMsg) {
+  const p = __PAGES.find(row => simpleIncludes(row.page, userMsg));
+  return p ? makeLink(p.url, `${p.page} 바로가기`) : null;
+}
+
+// --- ADD: 상담신청 버튼/흐름/저장 ---
+function ensureConsultButton() {
+  const bc = document.querySelector('.button-container');
+  if (!bc || bc.querySelector('[data-consult-btn]')) return;
+  const btn = document.createElement('button');
+  btn.className = 'choice-button';
+  btn.setAttribute('data-consult-btn','1');
+  btn.textContent = '상담신청(매니저님)';
+  btn.addEventListener('click', openConsultFlow);
+  bc.appendChild(btn);
+}
+document.addEventListener('DOMContentLoaded', ensureConsultButton);
+
+const STORAGE_KEY_SUGGEST = 'genie:suggestions';
+function saveSuggestion(item){
+  const arr = JSON.parse(localStorage.getItem(STORAGE_KEY_SUGGEST) || '[]');
+  arr.unshift(item);
+  localStorage.setItem(STORAGE_KEY_SUGGEST, JSON.stringify(arr));
+}
+function loadSuggestions(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY_SUGGEST) || '[]'); }
+  catch(_) { return []; }
+}
+
+function openConsultFlow(){
+  if (typeof addUserMessage === 'function') addUserMessage('상담신청(매니저님)');
+  const main = document.querySelector('main');
+  const wrap = document.createElement('div');
+  wrap.className = 'new-button-container';
+  ;['진로·취업','교육과정','행정업무','기타','돌아가기'].forEach(label=>{
+    const b = document.createElement('button');
+    b.className = 'choice-button';
+    if (label==='돌아가기') b.classList.add('go-back');
+    b.textContent = label;
+    b.addEventListener('click',()=>{
+      if (label==='돌아가기'){ scrollToInitialProfile(); return; }
+      askDateThenContent(label);
+      wrap.remove();
+    });
+    wrap.appendChild(b);
+  });
+  main.appendChild(wrap);
+  main.scrollTop = main.scrollHeight;
+}
+
+function askDateThenContent(category){
+  const main = document.querySelector('main');
+  const dateBox = document.createElement('div');
+  dateBox.className = 'bot-response';
+  dateBox.innerHTML = `
+    <img src="./img/icon2.png" alt="지니봇">
+    <div>
+      <div class="chat-name">지니봇</div>
+      <div class="chat-bubble">
+        <p>상담/건의 희망 날짜를 선택해주세요.</p>
+        <p><input type="date" class="consult-date"/></p>
+      </div>
+      <div class="chat-time">${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:true})}</div>
+    </div>`;
+  main.appendChild(dateBox);
+
+  const formBox = document.createElement('div');
+  formBox.className = 'bot-response';
+  formBox.innerHTML = `
+    <img src="./img/icon2.png" alt="지니봇">
+    <div>
+      <div class="chat-name">지니봇</div>
+      <div class="chat-bubble">
+        <p>상세 내용을 입력해주세요.</p>
+        <textarea class="consult-text" rows="4" style="width:80%;"></textarea>
+        <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end;">
+          <button class="choice-button consult-submit">제출</button>
+          <button class="choice-button go-back consult-cancel">취소</button>
+        </div>
+      </div>
+      <div class="chat-time">${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:true})}</div>
+    </div>`;
+  main.appendChild(formBox);
+  main.scrollTop = main.scrollHeight;
+
+  formBox.querySelector('.consult-cancel').addEventListener('click', ()=>{
+    formBox.remove(); dateBox.remove(); scrollToInitialProfile();
+  });
+
+  formBox.querySelector('.consult-submit').addEventListener('click', ()=>{
+    const when = (dateBox.querySelector('.consult-date') || {}).value || '';
+    const text = (formBox.querySelector('.consult-text') || {}).value.trim();
+    if (!when || !text){ if (typeof addBotResponse==='function') addBotResponse('날짜와 내용을 모두 입력해주세요.'); return; }
+    const item = { id:'sg-'+Date.now(), category, when, text, createdAt:new Date().toISOString() };
+    saveSuggestion(item);
+    if (typeof addBotResponse==='function') addBotResponse('건의가 접수되었어요. 확인 후 “건의함”에 표시됩니다.');
+    dateBox.remove(); formBox.remove();
+    renderSuggestionList();
+  });
+}
+
+function renameHistoryToSuggestion(){
+  document.querySelectorAll('.nav-button .nav-text').forEach(el=>{
+    if (el.textContent.trim()==='대화') el.textContent = '건의함';
+  });
+  const title = document.querySelector('#chat-history-window .chat-history-title');
+  if (title) title.textContent = '건의함';
+}
+document.addEventListener('DOMContentLoaded', renameHistoryToSuggestion);
+
+function renderSuggestionList(){
+  const box = document.querySelector('#chat-history-window .chat-history-list');
+  if (!box) return;
+  box.innerHTML = '';
+  const items = loadSuggestions();
+  if (!items.length){
+    const empty = document.createElement('div');
+    empty.className = 'chat-history-item';
+    empty.innerHTML = '<div class="chat-history-content"><div class="chat-history-message">등록된 건의가 없습니다.</div></div>';
+    box.appendChild(empty);
+    return;
+  }
+  items.forEach(it=>{
+    const el = document.createElement('div');
+    el.className = 'chat-history-item';
+    el.innerHTML = `
+      <div class="chat-history-avatar">
+        <img src="./img/icon2.png" alt="지니봇">
+      </div>
+      <div class="chat-history-content">
+        <div class="chat-history-header">
+          <span class="chat-history-sender">[${it.category}] ${it.when}</span>
+          <span class="chat-history-time">${new Date(it.createdAt).toLocaleString('ko-KR')}</span>
+        </div>
+        <div class="chat-history-message">${(it.text||'').replace(/\n/g,'<br/>')}</div>
+      </div>`;
+    box.appendChild(el);
+  });
+}
+document.addEventListener('DOMContentLoaded', renderSuggestionList);
+
+/* =========================================================
+   캘린더 일정 조회 (오늘/특정일) - Bold 강조 + 오늘 무일정 안내 멘트
+   ========================================================= */
+(function () {
+  // 시간 표시 (오전/오후 hh:mm)
+  function fmtKTime(d = new Date()) {
+    const h = d.getHours();
+    const m = d.getMinutes().toString().padStart(2, '0');
+    const ap = h < 12 ? '오전' : '오후';
+    const hh = (h % 12 || 12).toString().padStart(2, '0');
+    return `${ap} ${hh}:${m}`;
+  }
+
+  // XSS 방지용
+  function escapeHtml(s) {
+    return (s || '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+  }
+
+  // 달력의 "2025년 10월" → {year: 2025, month: 10}
+  function getCalendarYearMonth() {
+    const label = document.querySelector('.calendar-month')?.textContent || '';
+    const m = label.match(/(\d{4})\s*년\s*(\d{1,2})\s*월/);
+    if (!m) return null;
+    return { year: parseInt(m[1], 10), month: parseInt(m[2], 10) };
+  }
+
+  // 현재 월에서 특정 일(dayNum)의 셀 찾기 (.other-month 제외)
+  function findDayCell(dayNum) {
+    const days = Array.from(document.querySelectorAll('.calendar-days .calendar-day'));
+    for (const d of days) {
+      if (d.classList.contains('other-month')) continue;
+      const num = d.querySelector('.day-number')?.textContent?.trim();
+      if (num && parseInt(num, 10) === dayNum) return d;
+    }
+    return null;
+  }
+
+  // 특정 일(dayNum)의 이벤트 수집
+  function collectEventsFor(dayNum) {
+    const ym = getCalendarYearMonth();
+    if (!ym) return { events: [], cell: null };
+    const cell = findDayCell(dayNum);
+    if (!cell) return { events: [], cell: null };
+    const events = Array.from(cell.querySelectorAll('.day-event'))
+      .map(el => el.textContent.trim())
+      .filter(Boolean);
+    return { events, cell };
+  }
+
+  // 지니봇 말풍선 추가
+  function appendBotBubble(html) {
+    const main = document.querySelector('#chat-window main');
+    if (!main) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'chat-profile';
+    wrap.innerHTML = `
+      <img src="/img/icon2.png" alt="지니봇">
+      <div>
+        <div class="chat-name">지니봇</div>
+        <div class="chat-bubble">${html}</div>
+        <div class="chat-time">${fmtKTime()}</div>
+      </div>`;
+    main.appendChild(wrap);
+    main.scrollTop = main.scrollHeight;
+  }
+
+  // 일정 표시 (isToday: 오늘 여부)
+  function showSchedule(day, isToday = false) {
+    const { events, cell } = collectEventsFor(day);
+
+    // 오늘 + (셀 없음 또는 이벤트 0) → 지정된 안내 멘트
+    if (isToday && (!cell || events.length === 0)) {
+      appendBotBubble(
+        `<p>오늘은 일정이 없습니다 궁금한 날짜를 입력해주시면 일정을 말씀드리겠습니다</p>`
+      );
+      return;
+    }
+
+    // 특정일인데 셀 자체가 없으면(현재 달 아님 등)
+    if (!cell) {
+      appendBotBubble(`<p>${day}일에 해당하는 일정을 찾을 수 없습니다.</p>`);
+      return;
+    }
+
+    // 이벤트 없음
+    if (events.length === 0) {
+      appendBotBubble(`<p>${isToday ? '오늘' : `${day}일`} 등록된 일정이 없습니다.</p>`);
+      return;
+    }
+
+    // 이벤트 있음 → Bold 처리 (빨간색 금지)
+    const list = events.map(t => `• <strong>${escapeHtml(t)}</strong>`).join('<br>');
+    const title = isToday ? '오늘의 일정 요약' : `${day}일 일정 요약`;
+    appendBotBubble(`<p><span class="bold">${title}</span><br>${list}</p>`);
+  }
+
+  // 버튼: "오늘 일정 확인하기"
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.choice-button');
+    if (!btn) return;
+    if (btn.textContent.trim() === '오늘 일정 확인하기') {
+      const now = new Date();
+      showSchedule(now.getDate(), true);
+    }
+  });
+
+  // 입력창: "10월 15일", "10월 15일 일정", "15일", "15일 일정" 등
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const input = document.querySelector('.message-input');
+    const val = input?.value?.trim();
+    if (!val) return;
+
+    // 10월 15일 / 10월15일 / 10월 15일 일정
+    const reFull = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/;
+    // 15일 / 15일 일정
+    const reDayOnly = /(^|\s)(\d{1,2})\s*일(?!\s*\S)/;
+
+    let day = null;
+
+    if (reFull.test(val)) {
+      const m = val.match(reFull);
+      day = parseInt(m[2], 10); // 현재 달만 대상으로 하므로 '일'만 사용
+    } else if (reDayOnly.test(val)) {
+      const m = val.match(reDayOnly);
+      day = parseInt(m[2], 10);
+    }
+
+    if (day !== null) {
+      e.preventDefault();
+      showSchedule(day, false);
+      input.value = '';
+    }
+  });
+})();
+
+/* =========================================================
+   Genie Suggestion Box (localStorage)
+   - key: genie:suggestions
+   - shape: { id, dt, category, dateWant, detail, status }
+   ========================================================= */
+(function () {
+  const LS_KEY = 'genie:suggestions';
+
+  function readAll() {
+    try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }
+    catch { return []; }
+  }
+  function writeAll(arr) {
+    localStorage.setItem(LS_KEY, JSON.stringify(arr));
+  }
+  function saveSuggestion(item) {
+    const arr = readAll();
+    arr.unshift(item);
+    writeAll(arr);
+  }
+
+  // UI 렌더: #suggestion-list 에 카드 형태로 표시
+  function renderList() {
+    const wrap = document.querySelector('#suggestion-list');
+    if (!wrap) return;
+    const data = readAll();
+    wrap.innerHTML = data.map(renderItem).join('') || emptyView();
+  }
+
+  function renderItem(it) {
+    const dt = new Date(it.dt);
+    const time = dt.toLocaleString();
+    return `
+      <div class="chat-history-item">
+        <div class="chat-history-avatar">
+          <img src="/img/icon2.png" alt="천재IT교육센터">
+        </div>
+        <div class="chat-history-content">
+          <div class="chat-history-header">
+            <span class="chat-history-sender">지니봇 · ${escapeHtml(it.category || '건의함')}</span>
+            <span class="chat-history-time">${time}</span>
+          </div>
+          <div class="chat-history-message">
+            ${it.dateWant ? `<div><b>희망일자:</b> ${it.dateWant}</div>` : ``}
+            <div>${nl2br(escapeHtml(it.detail || ''))}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function emptyView() {
+    return `
+      <div class="chat-history-item">
+        <div class="chat-history-avatar">
+          <img src="/img/icon2.png" alt="천재IT교육센터">
+        </div>
+        <div class="chat-history-content">
+          <div class="chat-history-header">
+            <span class="chat-history-sender">지니봇</span>
+            <span class="chat-history-time"></span>
+          </div>
+          <div class="chat-history-message">
+            아직 접수된 건의가 없습니다.
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // 안전한 텍스트 출력
+  function escapeHtml(s) { return (s || '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+  function nl2br(s) { return s.replace(/\n/g, '<br>'); }
+
+  // 폼 제출 훅: .genie-suggest-form / .genie-consult-form 를 감지
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (!form || !(form.matches('.genie-suggest-form') || form.matches('.genie-consult-form'))) return;
+    e.preventDefault();
+
+    // 카테고리 경로 · 희망일자(date) · 상세내용(textarea) 수집
+    const category = form.getAttribute('data-category') || '건의함';
+    const dateInput = form.querySelector('input[type="date"]');
+    const ta = form.querySelector('textarea');
+    const dateWant = dateInput?.value || '';
+    const detail = ta?.value?.trim() || '';
+
+    if (!detail) {
+      alert('상세 내용을 입력해주세요.');
+      return;
+    }
+
+    const item = {
+      id: 'sg-' + Date.now(),
+      dt: Date.now(),
+      category,
+      dateWant,
+      detail,
+      status: 'submitted'
+    };
+    saveSuggestion(item);
+
+    // 전송 확인: 목록 갱신 + 탭 전환
+    try { renderList(); } catch {}
+    try { openSuggestionTab(); } catch {}
+    alert('건의가 접수되었습니다. 건의함에서 확인할 수 있습니다.');
+
+    // 폼 초기화
+    try { form.reset(); } catch {}
+  });
+
+  // 탭 전환: 가운데 하단 버튼(건의함) 클릭 → 건의함 창 오픈
+  function openSuggestionTab() {
+    const history = document.getElementById('chat-history-window');
+    const main = document.getElementById('chat-window');
+    const settings = document.getElementById('settings-window');
+    if (main) main.classList.add('hidden');
+    if (settings) settings.classList.add('hidden');
+    if (history) {
+      history.classList.remove('hidden');
+      renderList();
+    }
+  }
+
+  // 하단 탭 가운데 버튼에 이벤트 연결(이미 있다면 중복 방지)
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('nav .nav-button');
+    if (!btn) return;
+    const text = btn.querySelector('.nav-text')?.textContent?.trim();
+    if (text === '건의함') {
+      e.preventDefault();
+      openSuggestionTab();
+    }
+  });
+
+  // 초기 로드 시 목록 렌더
+  document.addEventListener('DOMContentLoaded', renderList);
+})();

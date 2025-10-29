@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>지니봇 챗화면</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 
@@ -14,14 +14,14 @@
     <div class="sidebar">
       <div class="sidebar-header">
         <div class="logo">
-          <img src="./img/link.png" alt="천재교육센터" class="logo-icon">
+          <img src="/img/link.png" alt="천재교육센터" class="logo-icon">
         </div>
         <div class="user-profile">
           <div class="profile-image">
-            <img src="./img/icon2.png" alt="사용자">
+            <img src="/img/icon2.png" alt="사용자">
           </div>
           <div class="user-info">
-            <div class="user-name">임채훈</div>
+            <div class="user-name">오타니</div>
             <div class="user-role">학생</div>
           </div>
         </div>
@@ -283,7 +283,7 @@
     
     <!-- 지니봇 아이콘 -->
     <div class="genie-icon" onclick="openChatWindow()">
-    <img src="./img/icon2.png" alt="지니봇">
+    <img src="/img/icon2.png" alt="지니봇">
     </div>
   </div>
 
@@ -300,13 +300,13 @@
     <main>
       <!-- 챗봇 프로필 -->
       <div class="chat-profile">
-        <img src="./img/icon2.png" alt="지니봇">
+        <img src="/img/icon2.png" alt="지니봇">
         <div>
           <div class="chat-name">지니봇</div>
           <div class="chat-bubble">
-            <p><span class="bold">안녕하세요. 김주영님!</span><br>
+            <p><span class="bold">안녕하세요. 오타니님!</span><br>
             저는 <span class="indigo">천재IT교육센터의 AI챗봇 &lt;지니봇&gt;</span>이에요.<br>
-            김주영님이 궁금한 점을 쉽고 빠르게 해결하실 수 있도록 도와드릴게요.<br>
+            오타니님이 궁금한 점을 쉽고 빠르게 해결하실 수 있도록 도와드릴게요.<br>
             지금 어떤 이야기를 나눠볼까요?</p>
           </div>
           <div class="chat-time">오후 4:27</div>
@@ -326,7 +326,7 @@
     <footer>
       <input type="text" placeholder="메세지를 입력해주세요." class="message-input">
       <button class="send-button">
-        <img src="./img/paperplane-fill.png" alt="전송" class="send-icon">
+        <img src="/img/paperplane-fill.png" alt="전송" class="send-icon">
       </button>
     </footer>
 
@@ -342,7 +342,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
         </svg>
-        <span class="nav-text">대화</span>
+        <span class="nav-text">건의함</span>
       </button>
       <button class="nav-button">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
@@ -366,13 +366,13 @@
 
     <!-- 채팅 기록 영역 -->
     <main class="chat-history-main">
-      <div class="chat-history-title">대화</div>
+      <div class="chat-history-title">건의함</div>
       
       <!-- 채팅 내역 목록 -->
-      <div class="chat-history-list">
+      <div class="chat-history-list" id="suggestion-list">
         <div class="chat-history-item">
           <div class="chat-history-avatar">
-            <img src="./img/icon2.png" alt="천재IT교육센터">
+            <img src="/img/icon2.png" alt="천재IT교육센터">
           </div>
           <div class="chat-history-content">
             <div class="chat-history-header">
@@ -386,15 +386,8 @@
         </div>
       </div>
       
-      <!-- 새 문의하기 버튼 -->
-      <div class="new-inquiry-container">
-        <button class="new-inquiry-button">
-          <span>새 문의하기</span>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="send-icon">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
-          </svg>
-        </button>
-      </div>
+     
+      
     </main>
 
     <!-- 하단 탭바 -->
@@ -409,7 +402,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
         </svg>
-        <span class="nav-text">대화</span>
+        <span class="nav-text">건의함</span>
       </button>
       <button class="nav-button">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="nav-icon">
@@ -522,7 +515,7 @@
 
   </div>
 
-  <script src="script.js"></script>
+  <script src="/script.js" defer></script>
 
 </body>
 </html>
