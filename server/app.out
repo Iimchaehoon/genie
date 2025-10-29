@@ -1,0 +1,16 @@
+INFO:     Started server process [56252]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8787 (Press CTRL+C to quit)
+[GET] /img/link.png -> 304
+INFO:     127.0.0.1:40352 - "GET /img/link.png HTTP/1.1" 304 Not Modified
+[GET] /script.js -> 304
+INFO:     127.0.0.1:40354 - "GET /script.js HTTP/1.1" 304 Not Modified
+[POST] /api/chat -> 200
+INFO:     127.0.0.1:40354 - "POST /api/chat HTTP/1.1" 200 OK
+[POST] /api/chat -> 200
+INFO:     127.0.0.1:43066 - "POST /api/chat HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [56252]
