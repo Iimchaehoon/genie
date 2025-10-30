@@ -1,1 +1,61 @@
 .env
+
+
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+server/venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node/Frontend
+node_modules/
+dist/
+build/
+.out/
+.next/
+coverage/
+.eslintcache
+.cache/
+
+# Secrets / Env
+.env
+.env.*
+*.env
+*.env.*
+.envrc
+server/.env
+server/.env.*
+chat-bot/.env
+chat-bot/.env.*
+
+# Runtime outputs
+chat-bot/downloads/**
+!chat-bot/downloads/.gitkeep
+server/downloads/**
+!server/downloads/.gitkeep
+server/*.docx
+logs/
+*.log
+tmp/
+*.bak
+*.tmp
+
+# 중요: notices.xlsx는 버전관리 유지
+# (server/notices.xlsx, chat-bot/notices.xlsx 등은 ignore 하지 않음)

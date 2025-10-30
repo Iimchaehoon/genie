@@ -1332,3 +1332,165 @@ consult-text{
 }
 /* 오늘 일정 강조 (텍스트만 붉게) */
 .today-highlight { color: #e11d48 !important; font-weight: 700; }
+
+/* 처리중 배지 스타일 수정 */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #e8f7ee;
+  color: #2fa84f;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 20px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* 초록 점 추가 */
+.status-badge::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background-color: #2fa84f;
+  border-radius: 50%;
+}
+
+/* ===== 건의함 선택/휴지통 UI (범위: #chat-history-window) ===== */
+/* 건의함 카드 내부 선택 행 */
+#chat-history-window .select-row {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+/* 선택 pill */
+#chat-history-window .select-pill {
+  border: 1px solid #D0D0D0;
+  background: #fff;
+  color: #3a3f55;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+#chat-history-window .select-pill:hover {
+  background: #f4f4ff;
+  border-color: #c7c7f7;
+}
+
+#chat-history-window .select-pill.selected {
+  background: #ECE9FF;
+  border-color: #bdb8ff;
+  color: #4A26FF;
+}
+
+/* “상담일” 부제목 */
+#chat-history-window .chat-history-message .subtitle {
+  font-size: 13px;
+  color: #333;
+}
+
+#chat-history-window .chat-history-message .subtitle b {
+  font-weight: 700;
+}
+
+/* 플로팅 휴지통 버튼 */
+#chat-history-window .floating-trash {
+  position: fixed;
+  right: 24px;
+  bottom: 96px; /* 하단 탭바와 겹치지 않게 */
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: #ffefef;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  display: none;           /* 선택 있을 때만 보이도록 JS에서 제어 */
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1200;
+}
+
+#chat-history-window .floating-trash:hover {
+  background: #ffe3e3;
+}
+
+#chat-history-window .floating-trash .trash-icon {
+  width: 22px; height: 22px;
+  fill: #de3b3b;
+}
+
+/* ===== Toast ===== */
+.genie-toast-host {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 9999;
+  pointer-events: none;
+}
+.genie-toast {
+  background: rgba(34, 34, 34, 0.92);
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  animation: genie-toast-in .18s ease-out both;
+}
+@keyframes genie-toast-in {
+  from { transform: translateY(8px); opacity: .0; }
+  to   { transform: translateY(0);  opacity: 1; }
+}
+
+/* ===== 건의함 선택 상태 ===== */
+.suggestion-card.is-selected {
+  border: 2px solid #4A26FF !important;
+  box-shadow: 0 6px 20px rgba(74,38,255,0.15) !important;
+  background: #F7F6FF !important;
+}
+
+.suggestion-card .select-btn {
+  border: 1px solid #E0E0E5;
+  background: #F7F8FA;
+  color: #3A3F55;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 600;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.suggestion-card .select-btn.selected {
+  background: #4A26FF;
+  color: #fff;
+  border-color: #4A26FF;
+}
+
+/* '처리중' 뱃지(필요 시 유지) - 재정의로 우선순위 보장 */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #e8f7ee;
+  color: #2fa84f;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 20px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  line-height: 1;
+}
+.status-badge::before {
+  content: "";
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #2fa84f;
+}

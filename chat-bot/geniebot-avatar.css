@@ -1,0 +1,26 @@
+/* 지니봇 아바타용 네임스페이스 클래스: 기존 CSS와 충돌 방지 */
+.gb-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.gb-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: 0 0 40px;
+  object-fit: cover;
+}
+
+/* 말풍선 박스는 기존 스타일을 그대로 쓰되, 너비 깨짐 방지용 최소 보정만 */
+.gb-row .gb-bubble-wrap {
+  max-width: clamp(240px, 60vw, 640px);
+}
+
+/* 타임스탬프가 다음 줄에 올 경우 들여쓰기 정렬 */
+.gb-timestamp-indent {
+  margin-left: 50px; /* 아바타(40) + 간격(10) */
+}
+
+

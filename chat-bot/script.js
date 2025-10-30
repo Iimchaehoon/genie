@@ -1,3 +1,54 @@
+/* =========================
+   addBotResponse 전역 폴리필 (UI 그대로)
+   ========================= */
+if (typeof window.addBotResponse !== "function") {
+  window.addBotResponse = function (message) {
+    console.log('[DEBUG] addBotResponse 함수 내부 시작, 메시지:', message);
+    
+    try {
+      const main =
+        document.querySelector("#chat-window main") ||
+        document.querySelector("main") ||
+        document.body;
+      
+      console.log('[DEBUG] addBotResponse - main 요소:', main);
+
+      const wrap = document.createElement("div");
+      wrap.className = "bot-response";
+      console.log('[DEBUG] addBotResponse - wrap 생성:', wrap);
+      
+      wrap.innerHTML = `
+        <img src="./img/icon2.png" alt="지니봇">
+        <div>
+          <div class="chat-name">지니봇</div>
+          <div class="chat-bubble"><p>${message}</p></div>
+          <div class="chat-time">${new Date().toLocaleTimeString("ko-KR", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true
+          })}</div>
+        </div>
+      `;
+      console.log('[DEBUG] addBotResponse - HTML 설정 완료');
+      
+      main.appendChild(wrap);
+      console.log('[DEBUG] addBotResponse - main에 추가 완료');
+      
+      try { 
+        main.scrollTop = main.scrollHeight;
+        console.log('[DEBUG] addBotResponse - 스크롤 완료');
+      } catch (e) {
+        console.warn('[DEBUG] addBotResponse - 스크롤 실패:', e);
+      }
+      
+      console.log('[DEBUG] addBotResponse 함수 정상 종료');
+    } catch (err) {
+      console.error('[DEBUG] addBotResponse 함수 내부 오류:', err);
+      throw err;
+    }
+  };
+}
+
 // 전역 함수로 채팅창 열기
 function openChatWindow() {
     console.log('openChatWindow 함수 호출됨!');
@@ -7,10 +58,13 @@ function openChatWindow() {
         console.log('채팅창 열기 실행');
         chatWindow.classList.remove('hidden');
         console.log('채팅창 열기 완료');
+        try { if (typeof window.genieResetTask === 'function') window.genieResetTask(); } catch {}
+        try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
     } else {
         console.error('요소를 찾을 수 없습니다');
     }
 }
+
 
 // 전역 바인딩(인라인 onclick에서 호출 가능하도록)
 if (typeof window !== 'undefined') {
@@ -55,8 +109,18 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
+    // 빠른 전송 유틸: 세부 카테고리 버튼 클릭 시 GPT로 즉시 질의
+    function sendQuickQuery(text){
+        try { showChatWindow && showChatWindow(); } catch(_) {}
+        const input = document.querySelector('.message-input');
+        if (!input) return;
+        input.value = text;
+        try { sendMessage && sendMessage(); } catch(_) {}
+    }
+
     // 지니에게 물어보기 버튼 클릭 처리
     function handleGenieQuestion() {
+        try { if (typeof window.genieStartTask === 'function') window.genieStartTask('qna'); } catch {}
         // 사용자 메시지 추가
         addUserMessage('지니에게 물어보기');
         
@@ -73,6 +137,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // 휴가신청서 작성하기 버튼 클릭 처리
     function handleLeaveApplication() {
+        try { if (typeof window.genieStartTask === 'function') window.genieStartTask('leave'); } catch {}
         // 사용자 메시지 추가 (기존 UI 유지)
         addUserMessage('휴가신청서 작성하기');
 
@@ -99,13 +164,11 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // 오늘 일정 확인하기 버튼 클릭 처리
     function handleTodaySchedule() {
+        try { if (typeof window.genieStartTask === 'function') window.genieStartTask('schedule'); } catch {}
         // 사용자 메시지 추가
         addUserMessage('오늘 일정 확인하기');
         
-        // 챗봇 응답 추가 (약간의 지연 후)
-        setTimeout(() => {
-            addBotResponse('오늘의 일정을 확인해드릴게요!');
-        }, 500);
+        // 출력 금지: 안내 문구 제거 (일정 없음 시 전용 문구만 출력)
     }
     
     // 사용자 메시지 추가 함수
@@ -200,8 +263,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log('새로운 버튼 클릭:', text);
                 
                 if (text === '돌아가기') {
-                    // 초기 챗봇 프로필 영역으로 스크롤
+                    // 초기 챗봇 프로필 영역으로 스크롤 + 작업 종료
                     scrollToInitialProfile();
+                    try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
                 } else if (text === '진로·취업 관련') {
                     // 진로·취업 관련 버튼 클릭 처리
                     handleCareerEmployment();
@@ -305,11 +369,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log('교육과정 관련 버튼 클릭:', text);
                 
                 if (text === '돌아가기') {
-                    // 초기 챗봇 프로필 영역으로 스크롤
                     scrollToInitialProfile();
+                    try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
                 } else if (text === '추가 건의사항') {
                     // 추가 건의사항 버튼 클릭 처리
                     handleSuggestion();
+                } else if (text.indexOf('상담') !== -1) {
+                    // 매니저 상담 흐름으로 연결
+                    if (typeof openConsultFlow === 'function') openConsultFlow();
+                } else {
+                    // 나머지는 GPT로 즉시 질의
+                    sendQuickQuery(text);
                 }
                 // 여기에 다른 버튼들의 동작 추가 가능
             });
@@ -377,11 +447,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log('행정업무 관련 버튼 클릭:', text);
                 
                 if (text === '돌아가기') {
-                    // 초기 챗봇 프로필 영역으로 스크롤
                     scrollToInitialProfile();
+                    try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
                 } else if (text === '추가 건의사항') {
                     // 추가 건의사항 버튼 클릭 처리
                     handleSuggestion();
+                } else if (text.indexOf('상담') !== -1) {
+                    if (typeof openConsultFlow === 'function') openConsultFlow();
+                } else {
+                    sendQuickQuery(text);
                 }
                 // 여기에 다른 버튼들의 동작 추가 가능
             });
@@ -434,12 +508,16 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // 기능 및 자료 검색하기 버튼 클릭 처리
     function handleSearchFunction() {
+        try { if (typeof window.genieStartTask === 'function') window.genieStartTask('search'); } catch {}
         // 사용자 메시지 추가
         addUserMessage('기능 및 자료 검색하기');
         
+        // 자료 검색에 필요한 데이터는 미리 불러와 응답 지연을 최소화
+        try { loadAcademyData && loadAcademyData().catch(()=>{}); } catch(_) {}
+
         // 챗봇 응답 추가 (약간의 지연 후)
         setTimeout(() => {
-            addBotResponse('학생 관리 시스템 내에서 찾고 싶은 내용이 있으신가요? 궁금하신 키워드를 적어주세요. 키워드를 중심으로 학생 관리 시스템 내에서 검색해드릴게요!');
+            addBotResponse('학생 관리 시스템 내에서 찾고 싶은 자료가 있으신가요? 예: "바이브코딩 강의자료줘", "이력서 특강 자료", "진로 로드맵" 등 키워드가 포함된 문장을 입력하시면 관련 페이지 링크를 드려요!');
         }, 500);
     }
     
@@ -506,11 +584,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log('진로·취업 관련 버튼 클릭:', text);
                 
                 if (text === '돌아가기') {
-                    // 초기 챗봇 프로필 영역으로 스크롤
                     scrollToInitialProfile();
+                    try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
                 } else if (text === '추가 건의 사항이 있어.') {
                     // 추가 건의 사항이 있어 버튼 클릭 처리
                     handleSuggestion();
+                } else if (text.indexOf('상담') !== -1) {
+                    if (typeof openConsultFlow === 'function') openConsultFlow();
+                } else {
+                    sendQuickQuery(text);
                 }
                 // 여기에 다른 버튼들의 동작 추가 가능
             });
@@ -630,12 +712,16 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // 챗봇 응답 추가 (약간의 지연 후)
             setTimeout(() => {
-                addBotResponse(`<김주영><${message.replace(/-/g, '')}-${message.replace(/-/g, '')}>_.pdf 의 이름으로 휴가신청서 파일이 저장되어 바탕화면에 저장되었습니다.`);
-                
-                // 추가 버튼들 표시 (약간의 지연 후)
-                setTimeout(() => {
-                    addLeaveApplicationButtons();
-                }, 300);
+                const fileName = '오타니_PM13기(2025-03).docx';
+                const link = `<a href="${fileName}" download>${fileName}</a>`;
+                addBotResponse(
+                    '휴가신청서(워드)를 <strong>다운로드 폴더</strong>에 저장했습니다.<br>'+
+                    `다운로드 링크: ${link}<br>`+
+                    '<strong>서명후 제출해주세요 / 홈페이지에서 출결작성클릭후 파일업로드해주세요/출결작성 업로드:</strong> '+
+                    '<a href="https://lms.chunjae-it-edu.com/attend/student/new" target="_blank" rel="noopener">https://lms.chunjae-it-edu.com/attend/student/new</a>'
+                );
+                // 작업 종료 → 메인 선택 표시
+                try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
             }, 500);
         }
     }
@@ -802,8 +888,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 postSuggestionContainer.remove();
                 
                 if (text === '돌아가기') {
-                    // 초기 챗봇 프로필 영역으로 스크롤
                     scrollToInitialProfile();
+                    try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
                 } else if (text === '추가 건의 사항이 있어.') {
                     // 추가 건의 사항이 있어 버튼 클릭 처리
                     handleSuggestion();
@@ -823,33 +909,147 @@ document.addEventListener('DOMContentLoaded', function() {
     const messageInput = document.querySelector('.message-input');
     const sendButton = document.querySelector('.send-button');
     
+    console.log('[DEBUG] 이벤트 리스너 설정 시작');
+    console.log('[DEBUG] messageInput:', messageInput);
+    console.log('[DEBUG] sendButton:', sendButton);
+    
     if (messageInput && sendButton) {
         // 엔터키로 메시지 전송
         messageInput.addEventListener('keypress', function(e) {
+            console.log('[DEBUG] keypress 이벤트 발생, key:', e.key);
             if (e.key === 'Enter') {
+                console.log('[DEBUG] Enter 키 감지 - sendMessage 호출');
                 sendMessage();
             }
         });
         
         // 전송 버튼 클릭
-        sendButton.addEventListener('click', sendMessage);
+        sendButton.addEventListener('click', function(e) {
+            console.log('[DEBUG] 전송 버튼 클릭 - sendMessage 호출');
+            sendMessage();
+        });
+        
+        console.log('[DEBUG] 이벤트 리스너 설정 완료');
+    } else {
+        console.error('[DEBUG] 이벤트 리스너 설정 실패 - 요소를 찾을 수 없음');
     }
+    
+    // 욕설 사전 캐시 (한 번만 로드)
+    let profanityCache = null;
+    const PROF_PATH = "./profanity_ko.json";
+    const BLOCK_MSG = "입력하신 내용에 부적절한 표현(욕설·비방 등)이 포함되어 있어 전달이 제한됩니다.\n내용을 수정하신 후 다시 보내주시면 담당자에게 정상적으로 전달해드리겠습니다.";
+    
+    async function loadProfanityDict() {
+        if (profanityCache) return profanityCache;
+        try {
+            const res = await fetch(PROF_PATH, { cache: "force-cache" });
+            profanityCache = await res.json();
+            console.log(`[profanity] loaded ${(profanityCache.banned || []).length} words`);
+            return profanityCache;
+        } catch (e) {
+            console.error("[profanity] load failed:", e);
+            return { banned: [] };
+        }
+    }
+    
+    const normalize = (s = "") =>
+        s.toLowerCase().replace(/\s+/g, "").replace(/[^\p{L}\p{N}]+/gu, "");
+    
+    async function checkProfanity(text) {
+        const dict = await loadProfanityDict();
+        const banned = dict.banned || [];
+        const normalizedText = normalize(text);
+        console.log('[DEBUG] 정규화된 입력 텍스트:', normalizedText);
+        
+        // 매칭되는 욕설 단어 찾기
+        for (const w of banned) {
+            const normalizedBanned = normalize(w || "");
+            
+            // 정규화된 욕설 단어가 빈 문자열이거나 너무 짧으면 건너뛰기
+            if (!normalizedBanned || normalizedBanned.length < 2) {
+                continue;
+            }
+            
+            if (normalizedText.includes(normalizedBanned)) {
+                console.log('[DEBUG] 매칭된 욕설 단어:', w, '-> 정규화:', normalizedBanned);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 전송 중 플래그 (중복 전송 방지)
+    let isSending = false;
     
     // 메시지 전송 함수 (GPT 연결)
     async function sendMessage() {
-        const messageInput = document.querySelector('.message-input');
-        const main = document.querySelector('main');
-        if (!messageInput || !main) return;
+        console.log('[DEBUG] sendMessage 함수 시작');
+        
+        // 이미 전송 중이면 무시
+        if (isSending) {
+            console.log('[DEBUG] 이미 전송 중 - 무시');
+            return;
+        }
+        
+        isSending = true;
+        console.log('[DEBUG] 전송 플래그 설정');
+        
+        try {
+            const messageInput = document.querySelector('.message-input');
+            const main = document.querySelector('main');
+            console.log('[DEBUG] messageInput:', messageInput);
+            console.log('[DEBUG] main:', main);
+            
+            if (!messageInput || !main) {
+                console.error('[DEBUG] messageInput 또는 main을 찾을 수 없음!');
+                isSending = false;
+                return;
+            }
 
-        const message = messageInput.value.trim();
-        if (!message) return;
+            const message = messageInput.value.trim();
+            console.log('[DEBUG] 입력된 메시지:', message);
+            
+            if (!message) {
+                console.log('[DEBUG] 메시지가 비어있어서 종료');
+                isSending = false;
+                return;
+            }
+
+            // 욕설 필터 체크
+            console.log('[DEBUG] 욕설 필터 체크 시작');
+            try {
+                const hasBanned = await checkProfanity(message);
+                console.log('[DEBUG] 욕설 감지 결과:', hasBanned);
+                
+                if (hasBanned) {
+                    console.log('[PROFANITY] 욕설 감지, 차단');
+                    messageInput.value = '';
+                    isSending = false;
+                    
+                    alert('입력하신 내용에 부적절한 표현(욕설·비방 등)이 포함되어 있어 전달이 제한됩니다.\n내용을 수정하신 후 다시 보내주시면 담당자에게 정상적으로 전달해드리겠습니다.');
+                    
+                    console.log('[PROFANITY] 차단 완료');
+                    return;
+                }
+                console.log('[DEBUG] 욕설 없음 - 정상 처리 계속');
+            } catch (e) {
+                console.error("[DEBUG] 욕설 체크 중 오류:", e);
+                console.warn("[profanity] check failed:", e);
+                isSending = false;
+                return;
+            }
 
         // 1) 사용자 버블 추가 (기존 UI 스타일 그대로)
+        console.log('[DEBUG] 사용자 메시지 추가 시작');
+        console.log('[DEBUG] addUserMessage 함수 존재?', typeof addUserMessage === 'function');
+        
         // 재사용: addUserMessage는 파일 내에 이미 정의되어 있음
         if (typeof addUserMessage === 'function') {
+            console.log('[DEBUG] addUserMessage 함수 호출');
             addUserMessage(message);
         } else {
             // 혹시 몰라서 최소 폴백
+            console.log('[DEBUG] addUserMessage 없음 - 직접 DOM 추가');
             const userMessageDiv = document.createElement('div');
             userMessageDiv.className = 'user-message';
             const currentTime = new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit', hour12:true });
@@ -864,46 +1064,72 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         // 2) 입력창 초기화
+        console.log('[DEBUG] 입력창 초기화');
         messageInput.value = '';
 
         // 3) 서버 호출 전에 학원 데이터 매핑 시도 (페이지/Q&A)
+        console.log('[DEBUG] 학원 데이터 매핑 시도');
         try {
             await loadAcademyData();
             // (1) 페이지 링크 우선 응답
             const pageAns = findPageLink(message);
             if (pageAns) {
+                console.log('[DEBUG] 페이지 링크 매칭됨:', pageAns);
                 if (typeof addBotResponse === 'function') {
                     addBotResponse(`요청하신 자료는 ${pageAns} 에서 확인할 수 있어요.`);
                 }
+                try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
+                isSending = false;
+                console.log('[DEBUG] 전송 플래그 해제 (페이지 링크 매칭)');
                 return;
             }
             // (2) Q&A 매칭 응답
             const qnaAns = findQnaAnswer(message);
             if (qnaAns) {
+                console.log('[DEBUG] QnA 매칭됨:', qnaAns);
                 if (typeof addBotResponse === 'function') addBotResponse(qnaAns);
+                try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
+                isSending = false;
+                console.log('[DEBUG] 전송 플래그 해제 (QnA 매칭)');
                 return;
             }
+            console.log('[DEBUG] 학원 데이터 매칭 없음 - 서버 호출 진행');
         } catch(e) {
+            console.warn('[DEBUG] 데이터 매칭 오류:', e);
             console.warn('data match skipped', e);
         }
 
         // 4) 서버에 /api/chat 호출 → GPT 응답 받아서 봇 버블 추가
+        console.log('[DEBUG] 서버 API 호출 시작');
         (async () => {
             try {
+                console.log('[DEBUG] fetch 호출 중...');
                 const res = await fetch('/api/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ message })
                 });
+                console.log('[DEBUG] 서버 응답:', res.status);
+                
                 const data = await res.json();
+                console.log('[DEBUG] 서버 데이터:', data);
 
                 const answer = data && data.answer ? data.answer : '답변을 가져오지 못했습니다.';
+                console.log('[DEBUG] 최종 답변:', answer);
 
                 // 재사용: addBotResponse는 파일 내에 이미 정의되어 있음
                 if (typeof addBotResponse === 'function') {
+                    console.log('[DEBUG] addBotResponse 함수로 답변 추가');
                     addBotResponse(answer);
+                    // 다운로드 완료 안내 등 특정 키워드 포함 시 작업 종료 처리
+                    try {
+                      if (/다운로드\s*폴더/.test(answer) || /\.docx/.test(answer)) {
+                        if (typeof window.genieEndTask === 'function') window.genieEndTask();
+                      }
+                    } catch(_) {}
                 } else {
                     // 폴백
+                    console.log('[DEBUG] addBotResponse 없음 - 직접 DOM 추가');
                     const botDiv = document.createElement('div');
                     botDiv.className = 'bot-response';
                     const currentTime = new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit', hour12:true });
@@ -920,11 +1146,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
 
             } catch (e) {
+                console.error('[DEBUG] 서버 호출 중 오류:', e);
                 if (typeof addBotResponse === 'function') {
                     addBotResponse('오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
                 }
+            } finally {
+                isSending = false;
+                console.log('[DEBUG] 전송 플래그 해제 (서버 호출 완료)');
             }
         })();
+        console.log('[DEBUG] sendMessage 함수 종료 (비동기 호출 시작됨)');
+        
+        } catch (err) {
+            console.error('[DEBUG] sendMessage 전체 오류:', err);
+            isSending = false;
+        }
     }
     
     // 네비게이션 버튼 이벤트
@@ -1041,6 +1277,16 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    // 전역 노출: 인라인 메인 메뉴에서 호출 가능하도록 바인딩
+    try {
+        if (typeof window !== 'undefined') {
+            window.handleGenieQuestion = handleGenieQuestion;
+            window.handleLeaveApplication = handleLeaveApplication;
+            window.handleSearchFunction = handleSearchFunction;
+            window.handleTodaySchedule = handleTodaySchedule;
+        }
+    } catch(_) {}
 });
 
 // --- ADD: 데이터 캐시 ---
@@ -1071,7 +1317,8 @@ function simpleIncludes(q, t) { return norm(t).includes(norm(q)); }
 
 function makeLink(url, text) {
   const t = text || url;
-  return `<a href="${url}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+  const through = `/go?url=${encodeURIComponent(url)}`; // 로그인 필요 시 브릿지 경유
+  return `<a href="${through}" target="_blank" rel="noopener noreferrer">${t}</a>`;
 }
 
 function findQnaAnswer(userMsg) {
@@ -1106,7 +1353,7 @@ function ensureConsultButton() {
 }
 document.addEventListener('DOMContentLoaded', ensureConsultButton);
 
-const STORAGE_KEY_SUGGEST = 'genie:suggestions';
+const STORAGE_KEY_SUGGEST = 'suggestions';
 function saveSuggestion(item){
   const arr = JSON.parse(localStorage.getItem(STORAGE_KEY_SUGGEST) || '[]');
   arr.unshift(item);
@@ -1118,6 +1365,7 @@ function loadSuggestions(){
 }
 
 function openConsultFlow(){
+  try { if (typeof window.genieStartTask === 'function') window.genieStartTask('consult'); } catch {}
   if (typeof addUserMessage === 'function') addUserMessage('상담신청(매니저님)');
   const main = document.querySelector('main');
   const wrap = document.createElement('div');
@@ -1181,11 +1429,21 @@ function askDateThenContent(category){
     const when = (dateBox.querySelector('.consult-date') || {}).value || '';
     const text = (formBox.querySelector('.consult-text') || {}).value.trim();
     if (!when || !text){ if (typeof addBotResponse==='function') addBotResponse('날짜와 내용을 모두 입력해주세요.'); return; }
-    const item = { id:'sg-'+Date.now(), category, when, text, createdAt:new Date().toISOString() };
+    const item = {
+      id: String(Date.now()),
+      category,
+      scheduledDate: when || '',
+      content: text || '',
+      status: '처리중',
+      createdAt: new Date().toISOString()
+    };
     saveSuggestion(item);
+    try { onSuggestionSubmitSuccess(); } catch {}
+    try { onSuggestionSubmitSuccess(); } catch {}
     if (typeof addBotResponse==='function') addBotResponse('건의가 접수되었어요. 확인 후 “건의함”에 표시됩니다.');
     dateBox.remove(); formBox.remove();
     renderSuggestionList();
+    try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
   });
 }
 
@@ -1198,36 +1456,330 @@ function renameHistoryToSuggestion(){
 }
 document.addEventListener('DOMContentLoaded', renameHistoryToSuggestion);
 
+// 선택된 카드 ID 보관
+const selectedIds = new Set();
+
+/* =========================
+   Toast (Singleton + Dedup)
+   위치: 챗봇 입력창 위 중앙
+   ========================= */
+function ensureToastHost() {
+  // 가능한 한 #chat-window 내부에 붙여 입력창(footer) 위에 보이도록 함
+  const chatWin = document.querySelector('#chat-window');
+  const footer = chatWin?.querySelector('footer');
+
+  let host = document.querySelector('#genie-toast-host');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'genie-toast-host';
+
+    // 공통 스타일
+    host.style.display = 'flex';
+    host.style.gap = '8px';
+    host.style.pointerEvents = 'none';
+
+    // 우선 #chat-window 내부에 붙임
+    if (chatWin) {
+      host.style.position = 'absolute';
+      host.style.left = '50%';
+      host.style.transform = 'translateX(-50%)';
+      // 입력창(footer) 위에 뜨도록 여백: footer 높이(대략 64~72px) + 약간의 간격
+      host.style.bottom = '84px';
+      host.style.zIndex = '2147483647'; // 창 내부 최상단
+      chatWin.appendChild(host);
+    } else {
+      // 폴백: 전체 문서 하단 중앙
+      host.style.position = 'fixed';
+      host.style.left = '50%';
+      host.style.bottom = '24px';
+      host.style.transform = 'translateX(-50%)';
+      host.style.zIndex = '9999';
+      document.body.appendChild(host);
+    }
+  } else {
+    // host가 body에 있는데 chat-window가 열렸다면 위치를 chat-window로 옮김
+    const chatWin = document.querySelector('#chat-window');
+    if (chatWin && host.parentElement !== chatWin) {
+      host.remove();
+      host = document.createElement('div');
+      host.id = 'genie-toast-host';
+      host.style.display = 'flex';
+      host.style.gap = '8px';
+      host.style.pointerEvents = 'none';
+      host.style.position = 'absolute';
+      host.style.left = '50%';
+      host.style.transform = 'translateX(-50%)';
+      host.style.bottom = '84px';
+      host.style.zIndex = '2147483647';
+      chatWin.appendChild(host);
+    }
+  }
+
+  // footer가 있으면 bottom 오프셋을 footer 높이에 맞춰 보정 (열고 닫힘/반응형 대비)
+  if (chatWin && footer) {
+    const footerH = footer.getBoundingClientRect().height || 64;
+    // footer 바로 위 + 12px
+    host.style.bottom = `${footerH + 12}px`;
+  }
+
+  return host;
+}
+
+/**
+ * 단일 토스트만 유지 + 1.2초 이내 동일 메시지 중복 무시
+ * 위치는 ensureToastHost에서 관리
+ */
+function showToast(message, ms = 2200) {
+  const host = ensureToastHost();
+
+  // 전역 상태
+  if (!window.__genieToastState) {
+    window.__genieToastState = { lastMsg: '', lastAt: 0, node: null, timer: null };
+  }
+  const S = window.__genieToastState;
+  const now = Date.now();
+
+  // 같은 메시지 중복 방지 (1.2초)
+  if (S.lastMsg === message && now - S.lastAt < 1200) return;
+
+  S.lastMsg = message;
+  S.lastAt = now;
+
+  // 기존 토스트 제거 → 항상 1개만 유지
+  if (S.timer) {
+    clearTimeout(S.timer);
+    S.timer = null;
+  }
+  if (S.node && S.node.parentNode) {
+    S.node.remove();
+  }
+
+  // 노드 생성
+  const node = document.createElement('div');
+  node.className = 'genie-toast';
+  node.setAttribute('role', 'status');
+  node.setAttribute('aria-live', 'polite');
+  node.style.background = 'rgba(34,34,34,0.92)';
+  node.style.color = '#fff';
+  node.style.padding = '10px 14px';
+  node.style.borderRadius = '10px';
+  node.style.fontSize = '13px';
+  node.style.boxShadow = '0 6px 18px rgba(0,0,0,0.25)';
+  node.style.pointerEvents = 'auto';
+  node.style.transition = 'opacity .15s ease, transform .15s ease';
+  node.style.opacity = '0';
+  node.style.transform = 'translateY(6px)';
+  node.textContent = message;
+
+  host.appendChild(node);
+  S.node = node;
+
+  // 페이드 인
+  requestAnimationFrame(() => {
+    node.style.opacity = '1';
+    node.style.transform = 'translateY(0)';
+  });
+
+  // 자동 사라짐
+  S.timer = setTimeout(() => {
+    node.style.opacity = '0';
+    node.style.transform = 'translateY(6px)';
+    setTimeout(() => {
+      if (node.parentNode) node.remove();
+      if (S.node === node) {
+        S.node = null;
+        S.timer = null;
+      }
+    }, 180);
+  }, ms);
+}
+
+/* =========================
+   저장 키
+   ========================= */
+const GENIE_SUGGESTIONS_KEY = 'genie_suggestions_v1';
+const GENIE_SELECTED_ID_KEY = 'genie_selected_suggestion_id'; // 단일 선택 호환 키
+const GENIE_SELECTED_IDS_KEY = 'genie_selected_suggestion_ids'; // 다중 선택 유지
+
+/* 안전 JSON */
+function safeLoad(key, fallback) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch { return fallback; }
+}
+function safeSave(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+
+/* =========================
+   제출 성공 시 토스트
+   ========================= */
+function onSuggestionSubmitSuccess() {
+  showToast('제출 완료되셨어요! 건의함에서 확인해주세요!');
+}
+
+/* =========================
+   건의함 선택/해제(토글) + 유지
+   ========================= */
+function applySuggestionSelectionBehavior(listRoot) {
+  if (!listRoot) return;
+
+  const saved = safeLoad(GENIE_SELECTED_IDS_KEY, []);
+  const savedSet = new Set(Array.isArray(saved) ? saved : []);
+
+  // 초기 UI 반영
+  listRoot.querySelectorAll('.suggestion-card').forEach(card => {
+    const cid = card.dataset.id;
+    const btn = card.querySelector('.select-btn, .select-pill');
+    const active = savedSet.has(cid);
+    if (active) card.classList.add('is-selected'); else card.classList.remove('is-selected');
+    if (btn) {
+      btn.classList.toggle('selected', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (btn.classList.contains('select-btn')) {
+        btn.textContent = active ? '선택됨' : '선택';
+      }
+    }
+  });
+
+  const persist = () => {
+    safeSave(GENIE_SELECTED_IDS_KEY, Array.from(selectedIds));
+    // 단일 호환 키도 최신 하나로 유지(옵션)
+    const last = Array.from(selectedIds)[selectedIds.size - 1] || null;
+    if (last) localStorage.setItem(GENIE_SELECTED_ID_KEY, last); else localStorage.removeItem(GENIE_SELECTED_ID_KEY);
+  };
+
+  // 카드 클릭시 pill 클릭 위임(중복 토글 방지 위해 버튼 제외)
+  listRoot.querySelectorAll('.suggestion-card').forEach(card => {
+    if (card.__genieCardBound) return;
+    card.__genieCardBound = true;
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('.select-btn, .select-pill')) return;
+      const btn = card.querySelector('.select-btn, .select-pill');
+      if (btn) {
+        btn.click();
+        const id = card.dataset.id;
+        const nowActive = selectedIds.has(id);
+        showToast(nowActive ? '해당 상담신청이 선택되었습니다.' : '선택이 해제되었습니다.');
+        persist();
+      }
+    });
+  });
+}
+
+function formatYMD(isoOrYmd) {
+  if (!isoOrYmd) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(isoOrYmd)) return isoOrYmd;
+  const d = new Date(isoOrYmd);
+  if (isNaN(d)) return isoOrYmd;
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function ensureFloatingTrash() {
+  const container = document.querySelector('#chat-history-window .chat-history-main');
+  if (!container) return;
+  if (!document.querySelector('.floating-trash')) {
+    const btn = document.createElement('button');
+    btn.className = 'floating-trash';
+    btn.title = '선택 항목 삭제';
+    btn.innerHTML = `
+      <svg viewBox="0 0 24 24" class="trash-icon" aria-hidden="true">
+        <path d="M9 3h6l1 2h5v2H3V5h5l1-2zm1 7h2v8h-2v-8zm4 0h2v8h-2v-8zM7 10h2v8H7v-8z"/>
+      </svg>
+    `;
+    btn.addEventListener('click', deleteSelectedSuggestions);
+    container.appendChild(btn);
+  }
+}
+
+function updateFloatingTrashVisibility() {
+  const btn = document.querySelector('.floating-trash');
+  if (!btn) return;
+  btn.style.display = selectedIds.size > 0 ? 'flex' : 'none';
+}
+
+function deleteSelectedSuggestions() {
+  if (selectedIds.size === 0) return;
+  const suggestions = JSON.parse(localStorage.getItem('suggestions') || '[]');
+  const keep = suggestions.filter(item => !selectedIds.has(item.id));
+  localStorage.setItem('suggestions', JSON.stringify(keep));
+  selectedIds.clear();
+  renderSuggestionList();
+}
+
 function renderSuggestionList(){
-  const box = document.querySelector('#chat-history-window .chat-history-list');
-  if (!box) return;
-  box.innerHTML = '';
-  const items = loadSuggestions();
-  if (!items.length){
-    const empty = document.createElement('div');
-    empty.className = 'chat-history-item';
-    empty.innerHTML = '<div class="chat-history-content"><div class="chat-history-message">등록된 건의가 없습니다.</div></div>';
-    box.appendChild(empty);
+  const wrap = document.getElementById('suggestion-list');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+
+  const suggestions = JSON.parse(localStorage.getItem('suggestions') || '[]');
+  if (!suggestions.length) {
+    wrap.innerHTML = `
+      <div class="chat-history-item empty">
+        <div class="chat-history-avatar">
+          <img src="/img/icon2.png" alt="천재IT교육센터">
+        </div>
+        <div class="chat-history-content">
+          <div class="chat-history-header">
+            <span class="chat-history-sender">지니봇</span>
+          </div>
+          <div class="chat-history-message">아직 접수된 건의가 없습니다.</div>
+        </div>
+      </div>`;
+    updateFloatingTrashVisibility();
     return;
   }
-  items.forEach(it=>{
-    const el = document.createElement('div');
-    el.className = 'chat-history-item';
-    el.innerHTML = `
+
+  suggestions.forEach(item => {
+    const id = item.id;
+    const createdAt = item.createdAt || (item.dt ? new Date(item.dt).toISOString() : '');
+    const scheduled = item.scheduledDate || item.when || item.date || item.dateWant || item.selectedDate || '';
+    const li = document.createElement('div');
+    li.className = 'chat-history-item suggestion-card';
+    li.dataset.id = id;
+
+    li.innerHTML = `
       <div class="chat-history-avatar">
-        <img src="./img/icon2.png" alt="지니봇">
+        <img src="/img/icon2.png" alt="천재IT교육센터">
       </div>
       <div class="chat-history-content">
         <div class="chat-history-header">
-          <span class="chat-history-sender">[${it.category}] ${it.when}</span>
-          <span class="chat-history-time">${new Date(it.createdAt).toLocaleString('ko-KR')}</span>
+          <span class="chat-history-sender">${item.category || '건의함'}</span>
+          <span class="chat-history-time">${createdAt ? new Date(createdAt).toLocaleString('ko-KR') : ''}</span>
+          <span class="status-badge">처리중</span>
         </div>
-        <div class="chat-history-message">${(it.text||'').replace(/\n/g,'<br/>')}</div>
-      </div>`;
-    box.appendChild(el);
+
+        <div class="chat-history-message">
+          <div class="subtitle">상담일: <b>${formatYMD(scheduled)}</b></div>
+        </div>
+
+        <div class="select-row">
+          <button class="select-pill select-btn" type="button" aria-pressed="false">선택</button>
+        </div>
+      </div>
+    `;
+
+    const pill = li.querySelector('.select-pill');
+    pill.addEventListener('click', () => {
+      const isSelected = selectedIds.has(id);
+      if (isSelected) {
+        selectedIds.delete(id);
+        pill.classList.remove('selected');
+        pill.setAttribute('aria-pressed', 'false');
+      } else {
+        selectedIds.add(id);
+        pill.classList.add('selected');
+        pill.setAttribute('aria-pressed', 'true');
+      }
+      updateFloatingTrashVisibility();
+      try { localStorage.setItem('genie_selected_suggestion_ids', JSON.stringify(Array.from(selectedIds))); } catch {}
+    });
+
+    wrap.appendChild(li);
   });
+
+  updateFloatingTrashVisibility();
+  try { applySuggestionSelectionBehavior(wrap); } catch {}
 }
-document.addEventListener('DOMContentLoaded', renderSuggestionList);
+document.addEventListener('DOMContentLoaded', () => { ensureFloatingTrash(); renderSuggestionList(); });
 
 /* =========================================================
    캘린더 일정 조회 (오늘/특정일) - Bold 강조 + 오늘 무일정 안내 멘트
@@ -1304,18 +1856,21 @@ document.addEventListener('DOMContentLoaded', renderSuggestionList);
       appendBotBubble(
         `<p>오늘은 일정이 없습니다 궁금한 날짜를 입력해주시면 일정을 말씀드리겠습니다</p>`
       );
+      try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
       return;
     }
 
     // 특정일인데 셀 자체가 없으면(현재 달 아님 등)
     if (!cell) {
       appendBotBubble(`<p>${day}일에 해당하는 일정을 찾을 수 없습니다.</p>`);
+      try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
       return;
     }
 
     // 이벤트 없음
     if (events.length === 0) {
       appendBotBubble(`<p>${isToday ? '오늘' : `${day}일`} 등록된 일정이 없습니다.</p>`);
+      try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
       return;
     }
 
@@ -1323,6 +1878,7 @@ document.addEventListener('DOMContentLoaded', renderSuggestionList);
     const list = events.map(t => `• <strong>${escapeHtml(t)}</strong>`).join('<br>');
     const title = isToday ? '오늘의 일정 요약' : `${day}일 일정 요약`;
     appendBotBubble(`<p><span class="bold">${title}</span><br>${list}</p>`);
+    try { if (typeof window.genieEndTask === 'function') window.genieEndTask(); } catch {}
   }
 
   // 버튼: "오늘 일정 확인하기"
@@ -1365,13 +1921,221 @@ document.addEventListener('DOMContentLoaded', renderSuggestionList);
   });
 })();
 
+/* =========================================
+   업무 종료 시에만 메인 선택 화면 표출
+   - window.genieStartTask(name), window.genieEndTask() 제공
+   - 자동 관찰 제거: 명시적 종료 시에만 노출
+   ========================================= */
+(() => {
+  let __currentTask = null; // 'leave' | 'consult' | 'schedule' | 'search' | 'qna' 등
+  let __idleTimer = null;
+
+  function resetTaskUI(){
+    const main = document.querySelector('#chat-window main') || document.querySelector('main');
+    if (!main) return;
+    // 진행 중 UI/컨테이너 제거
+    main.querySelectorAll('.inline-main-menu,.new-button-container,.career-button-container,.education-course-container,.administrative-work-container,.leave-application-container,.post-suggestion-container').forEach(n=>n.remove());
+    // 상담 입력 폼/날짜 박스 제거
+    main.querySelectorAll('.consult-date').forEach(el=>{ const b = el.closest('.bot-response'); if (b) b.remove(); });
+    main.querySelectorAll('.consult-text').forEach(el=>{ const b = el.closest('.bot-response'); if (b) b.remove(); });
+    // 입력창 강제 활성화
+    try {
+      const input = document.querySelector('.message-input');
+      const send  = document.querySelector('.send-button');
+      if (input){ input.disabled = false; input.style.opacity=''; input.style.cursor=''; }
+      if (send){ send.disabled = false; send.style.opacity=''; send.style.cursor=''; }
+    } catch(_){ }
+  }
+
+  function showMainMenuInline() {
+    const main = document.querySelector('#chat-window main') || document.querySelector('main');
+    if (!main) return;
+
+    // 중복 방지: 직전에 만든 인라인 메뉴가 있으면 제거
+    const old = main.querySelector('.inline-main-menu');
+    if (old) old.remove();
+
+    // 지니봇 프로필(이미지 포함) 간단 안내
+    const profile = document.createElement('div');
+    profile.className = 'chat-profile inline-main-menu';
+    profile.innerHTML = `
+      <img src="./img/icon2.png" alt="지니봇">
+      <div>
+        <div class="chat-name">지니봇</div>
+        <div class="chat-bubble">
+          <p>다음에 무엇을 하실까요? 아래에서 선택해 주세요.</p>
+        </div>
+        <div class="chat-time">${new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit', hour12:true })}</div>
+      </div>
+    `;
+
+    // 메인 선택 버튼 묶음
+    const buttons = document.createElement('div');
+    buttons.className = 'button-container inline-main-menu';
+    const labels = [
+      '지니에게 물어보기',
+      '휴가신청서 작성하기',
+      '기능 및 자료 검색하기',
+      '오늘 일정 확인하기',
+      '상담신청(매니저님)'
+    ];
+    labels.forEach(text => {
+      const b = document.createElement('button');
+      b.className = 'choice-button';
+      b.textContent = text;
+      b.addEventListener('click', () => {
+        try {
+          if (text === '지니에게 물어보기') {
+            if (typeof handleGenieQuestion === 'function') handleGenieQuestion();
+          } else if (text === '휴가신청서 작성하기') {
+            if (typeof handleLeaveApplication === 'function') handleLeaveApplication();
+          } else if (text === '기능 및 자료 검색하기') {
+            if (typeof handleSearchFunction === 'function') handleSearchFunction();
+          } else if (text === '오늘 일정 확인하기') {
+            if (typeof handleTodaySchedule === 'function') handleTodaySchedule();
+          } else if (text.indexOf('상담신청') !== -1) {
+            if (typeof openConsultFlow === 'function') openConsultFlow();
+          }
+        } catch (_) {}
+      });
+      buttons.appendChild(b);
+    });
+
+    main.appendChild(profile);
+    main.appendChild(buttons);
+    try { main.scrollTop = main.scrollHeight; } catch {}
+  }
+
+  function startTask(name){
+    __currentTask = name || 'unknown';
+    // 진행 중에는 인라인 메뉴 제거
+    const main = document.querySelector('#chat-window main') || document.querySelector('main');
+    const old = main && main.querySelector('.inline-main-menu');
+    if (old) old.remove();
+    if (typeof window !== 'undefined') window.__genieTaskActive = true;
+    resetTaskUI();
+    // 유휴 시간 자동 종료(안전장치)
+    if (__idleTimer) clearTimeout(__idleTimer);
+    __idleTimer = setTimeout(()=>{ try{ endTask(); }catch(_){} }, 120000);
+  }
+
+  function endTask(){
+    if (!__currentTask) return; // 이미 종료 상태
+    __currentTask = null;
+    if (typeof window !== 'undefined') window.__genieTaskActive = false;
+    if (__idleTimer) { clearTimeout(__idleTimer); __idleTimer = null; }
+    showMainMenuInline();
+  }
+
+  if (typeof window !== 'undefined') {
+    window.genieStartTask = startTask;
+    window.genieEndTask = endTask;
+    window.genieResetTask = resetTaskUI;
+  }
+})();
+
+/* =========================================
+   지니봇 응답 톤 보강 + 오프토픽 가드 (비침습)
+   - 기존 UI/로직 보존, 전송 직전에만 검사
+   ========================================= */
+(() => {
+  const OFFTOPIC_REPLY = '죄송하지만 학원과 관련된 질문에만 답변드릴 수 있습니다';
+
+  const ALLOWED = [
+    '지니에게물어보기',
+    '휴가신청서작성하기',
+    '기능및자료검색하기',
+    '오늘일정확인하기',
+    '오늘일정확인',
+    '상담신청매니저님'
+  ];
+
+  const norm = (s='') => s.toLowerCase().replace(/\s+/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
+  function isAllowedIntent(text){
+    const t = norm(text);
+    return ALLOWED.some(k => t.includes(k));
+  }
+
+  async function isWithinKnowledge(text){
+    try { await loadAcademyData(); } catch {}
+    const msg = (text || '').trim();
+    // QnA에 매칭되면 허용
+    try {
+      const ans = typeof findQnaAnswer === 'function' ? findQnaAnswer(msg) : null;
+      if (ans) return true;
+    } catch {}
+    // 공지·자료(notices.xlsx) 제목 매칭되면 허용
+    try {
+      const link = typeof findPageLink === 'function' ? findPageLink(msg) : null;
+      if (link) return true;
+    } catch {}
+    return false;
+  }
+
+  let __lastBlockMsg = '';
+  let __lastBlockAt = 0;
+  async function guardOfftopic(e, input){
+    if (typeof window !== 'undefined' && window.__genieTaskActive) {
+      // 작업 흐름 중에는 오프토픽 경고를 표시하지 않음
+      return false;
+    }
+    const v = input?.value?.trim();
+    if (!v) return false;
+    if (!isAllowedIntent(v) && !(await isWithinKnowledge(v))) {
+      e?.preventDefault?.();
+      // 입력은 유지하여 사용자가 바로 수정 가능
+      const now = Date.now();
+      const snapshot = v;
+      if (now - __lastBlockAt > 1200 || snapshot !== __lastBlockMsg) {
+        if (typeof window.addBotResponse === 'function') {
+          window.addBotResponse(OFFTOPIC_REPLY);
+        }
+        __lastBlockAt = now;
+        __lastBlockMsg = snapshot;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function bind(){
+    const scope = document.querySelector('#chat-window');
+    if (!scope) return;
+    const input = scope.querySelector('.message-input');
+    const send  = scope.querySelector('.send-button');
+    if (!input) return;
+
+    if (!input.__toneGuard){
+      input.__toneGuard = true;
+      input.addEventListener('keydown', async (e)=>{
+        if (e.key !== 'Enter' || e.isComposing) return;
+        const blocked = await guardOfftopic(e, input);
+        if (blocked) return;
+      }, true);
+    }
+    if (send && !send.__toneGuard){
+      send.__toneGuard = true;
+      send.addEventListener('click', async (e)=>{
+        const blocked = await guardOfftopic(e, input);
+        if (blocked) return;
+      }, true);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bind, { once:true });
+  } else {
+    bind();
+  }
+})();
+
 /* =========================================================
    Genie Suggestion Box (localStorage)
    - key: genie:suggestions
    - shape: { id, dt, category, dateWant, detail, status }
    ========================================================= */
 (function () {
-  const LS_KEY = 'genie:suggestions';
+  const LS_KEY = 'suggestions';
 
   function readAll() {
     try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }
@@ -1456,17 +2220,17 @@ document.addEventListener('DOMContentLoaded', renderSuggestionList);
     }
 
     const item = {
-      id: 'sg-' + Date.now(),
-      dt: Date.now(),
+      id: String(Date.now()),
       category,
-      dateWant,
-      detail,
-      status: 'submitted'
+      scheduledDate: dateWant || '',
+      content: detail || '',
+      status: '처리중',
+      createdAt: new Date().toISOString()
     };
     saveSuggestion(item);
 
     // 전송 확인: 목록 갱신 + 탭 전환
-    try { renderList(); } catch {}
+    try { renderSuggestionList(); } catch {}
     try { openSuggestionTab(); } catch {}
     alert('건의가 접수되었습니다. 건의함에서 확인할 수 있습니다.');
 
@@ -1483,7 +2247,8 @@ document.addEventListener('DOMContentLoaded', renderSuggestionList);
     if (settings) settings.classList.add('hidden');
     if (history) {
       history.classList.remove('hidden');
-      renderList();
+      try { ensureFloatingTrash(); } catch {}
+      try { renderSuggestionList(); } catch {}
     }
   }
 
@@ -1499,5 +2264,6 @@ document.addEventListener('DOMContentLoaded', renderSuggestionList);
   });
 
   // 초기 로드 시 목록 렌더
-  document.addEventListener('DOMContentLoaded', renderList);
+  document.addEventListener('DOMContentLoaded', () => { try { renderSuggestionList(); } catch {} });
 })();
+

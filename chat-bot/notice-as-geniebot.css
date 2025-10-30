@@ -1,0 +1,17 @@
+/* 지니봇 스타일 네임스페이스 */
+.ngb-row{
+  display:flex;align-items:flex-start;gap:10px;margin-top:8px;
+}
+.ngb-avatar{
+  width:40px;height:40px;border-radius:50%;flex:0 0 40px;object-fit:cover;
+}
+.ngb-bubble{
+  background:#F1F3FF;color:#111;padding:12px 14px;border-radius:14px;
+  box-shadow:0 2px 5px rgba(0,0,0,.08);line-height:1.5;
+  max-width:clamp(240px,60vw,640px);word-break:keep-all;
+}
+.ngb-name{font-weight:700;margin-bottom:6px;}
+/* 기존 안내 박스가 남아있다면 숨김 처리(접근성 위해 aria-hidden) */
+.ngb-hidden{display:none !important;}
+
+

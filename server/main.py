@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse, FileResponse, Res
 from fastapi.staticfiles import StaticFiles
 from openai import OpenAI
 from starlette.routing import Route
-from urllib.parse import urljoin, quote
+from urllib.parse import urljoin, quote, urlparse, urlencode
 from starlette.background import BackgroundTask
 import json
 import pandas as pd
@@ -81,7 +81,22 @@ async def _healthz_starlette(request):
 app.router.routes.insert(0, Route("/healthz", endpoint=_healthz_starlette, methods=["GET"]))
 
 # --- ADD: 학원 데이터 API (엑셀/JSON 읽기 전용) ---
-DATA_DIR = STATIC_DIR  # chat-bot 폴더
+# 기본은 정적 리소스(chat-bot) 폴더를 보되, 실제 데이터 파일이
+# server 폴더에 위치할 수도 있어 두 경로 모두를 탐색한다.
+DATA_DIR = STATIC_DIR  # 하위 호환: 기존 단일 경로
+DATA_DIRS = [
+    STATIC_DIR,                 # /home/ubuntu/genie/chat-bot
+    BASE_DIR / "server",       # /home/ubuntu/genie/server
+]
+
+def _find_data_file(file_name: str) -> Path:
+    """여러 데이터 디렉터리에서 파일을 탐색해 첫 번째로 존재하는 경로를 반환."""
+    for d in DATA_DIRS:
+        p = d / file_name
+        if p.exists():
+            return p
+    # 기본 반환(존재하지 않을 수 있음)
+    return DATA_DIRS[0] / file_name
 
 # --- 전역 KB 캐시 ---
 KB_QNA: list[dict] = []
@@ -91,20 +106,26 @@ def _normalize(txt: str) -> str:
     return re.sub(r'[^0-9a-zA-Z가-힣]+', '', (txt or '').lower())
 
 def _flatten_qna(obj):
+    # 원본 구조가 { 카테고리: [ {question, answer, ...}, ... ] } 이므로
+    # 각 아이템에 category 필드를 주입해 보존한다.
     if isinstance(obj, list):
         return obj
     if isinstance(obj, dict):
         out = []
-        for v in obj.values():
+        for cat, v in obj.items():
             if isinstance(v, list):
-                out.extend(v)
+                for item in v:
+                    if isinstance(item, dict):
+                        it = dict(item)
+                        it.setdefault("category", str(cat))
+                        out.append(it)
         return out
     return []
 
 def load_kb():
     global KB_QNA, KB_PAGES
-    # QnA JSON
-    p_qna = DATA_DIR / "천재IT교육센터_챗봇QnA_전체.json"
+    # QnA JSON (chat-bot 또는 server 폴더 위치 허용)
+    p_qna = _find_data_file("천재IT교육센터_챗봇QnA_전체.json")
     if p_qna.exists():
         try:
             raw = json.loads(p_qna.read_text(encoding="utf-8"))
@@ -114,9 +135,9 @@ def load_kb():
     else:
         KB_QNA = []
 
-    # notices.xlsx → page/url
+    # notices.xlsx → page/url (chat-bot 또는 server 폴더 위치 허용)
     KB_PAGES = []
-    p_xlsx = DATA_DIR / "notices.xlsx"
+    p_xlsx = _find_data_file("notices.xlsx")
     if p_xlsx.exists():
         try:
             df = pd.read_excel(p_xlsx)
@@ -137,26 +158,68 @@ print(f"[KB] QnA={len(KB_QNA)}개, Pages={len(KB_PAGES)}개 로드됨")
 def search_kb(user_text: str):
     q = _normalize(user_text)
 
-    # 1) QnA 먼저
+    # 0) 별칭 키워드(정규식) 정의: 문장 내 포함 시 해당 주제 우선 탐색
+    keyword_alias = {
+        "취업": r"채용|취업|일자리|잡|구인|구직",
+        "출결": r"출결|지각|결석|조퇴|인정",
+        "교육과정": r"커리큘럼|교육과정|수업|강의|과목",
+        # 필요 시 확장 가능
+    }
+
+    # 1) QnA 매칭(정확/키워드/유사도/별칭/토큰)
     best = None
     best_score = 0.0
+
+    # 빠른 사전 계산
+    alias_hit_labels = [lbl for lbl, pat in keyword_alias.items() if re.search(pat, user_text)]
+
+    def _tokenize(text: str) -> list[str]:
+        try:
+            return re.findall(r"[가-힣A-Za-z0-9]{2,}", text or "")
+        except Exception:
+            return []
+
     for row in KB_QNA:
-        question = _normalize((row or {}).get("question", ""))
+        question_raw = (row or {}).get("question", "")
+        question = _normalize(question_raw)
         answer = (row or {}).get("answer", "")
+        category = (row or {}).get("category", "")
         kws_raw = (row or {}).get("keywords", [])
         kws = [ _normalize(k) for k in kws_raw ] if isinstance(kws_raw, list) else []
 
+        # 1-a. 정확/부분 일치
         if question and (question in q or q in question):
             return {"type": "qna", "text": answer}
         if any(kw and (kw in q or q in kw) for kw in kws):
             return {"type": "qna", "text": answer}
 
+        # 1-b. 별칭(라벨)과 카테고리/질문 매칭
+        if alias_hit_labels:
+            for lbl in alias_hit_labels:
+                pat = keyword_alias.get(lbl)
+                if pat and (re.search(pat, question_raw) or re.search(pat, category)):
+                    return {"type": "qna", "text": answer}
+
+        # 1-c. 간단 토큰 교집합(질문 키워드가 문장 내 포함)
+        q_tokens = set(_tokenize(question_raw))
+        if q_tokens:
+            for tk in q_tokens:
+                if tk and tk in user_text:
+                    # 바로 반환하면 과민매칭 가능 → 우선 후보 스코어 부여
+                    ratio = SequenceMatcher(None, q, question).ratio() if question else 0.0
+                    score = max(0.73, ratio)
+                    if score > best_score:
+                        best_score = score
+                        best = {"type": "qna", "text": answer}
+
+        # 1-d. 유사도 백업
         if question:
             ratio = SequenceMatcher(None, q, question).ratio()
             if ratio > best_score:
                 best_score = ratio
                 best = {"type": "qna", "text": answer}
-    if best and best_score >= 0.72:
+
+    if best and best_score >= 0.68:
         return best
 
     # 2) 페이지 링크
@@ -165,12 +228,7 @@ def search_kb(user_text: str):
         if page_norm and (page_norm in q or q in page_norm):
             return {"type": "page", "html": f'관련 페이지: <a href="{row.get("url","#")}" target="_blank" rel="noopener">{row.get("page","페이지")}</a>'}
 
-    # 3) 간단 키워드 사전
-    keyword_alias = {
-        "취업": "채용|취업|일자리|잡|구인|구직",
-        "출결": "출결|지각|결석|조퇴|인정",
-        "교육과정": "커리큘럼|교육과정|수업|강의|과목",
-    }
+    # 3) 간단 키워드 사전 → 페이지 안내
     for label, pattern in keyword_alias.items():
         if re.search(pattern, user_text):
             for row in KB_PAGES:
@@ -227,14 +285,14 @@ def _extract_events_by_day(soup: BeautifulSoup) -> dict:
 
 @app.get("/api/data/qna")
 def api_qna():
-    p = DATA_DIR / "천재IT교육센터_챗봇QnA_전체.json"
+    p = _find_data_file("천재IT교육센터_챗봇QnA_전체.json")
     if not p.exists():
         raise HTTPException(404, "qna json not found")
     return json.loads(p.read_text(encoding="utf-8"))
 
 @app.get("/api/data/notices")
 def api_notices():
-    p = DATA_DIR / "notices.xlsx"
+    p = _find_data_file("notices.xlsx")
     if not p.exists():
         raise HTTPException(404, "notices.xlsx not found")
     df = pd.read_excel(p)
@@ -272,10 +330,10 @@ def _build_download_reply(req: Request, file_name: str) -> dict:
     # HTML 앵커로 클릭 가능하게 (프론트는 그대로, innerHTML로 렌더됨)
     message_html = (
         "휴가신청서(워드)를 **다운로드 폴더**에 저장했습니다.<br>"
-        f"파일명: {file_name}<br>"
         f'다운로드 링크: <a href="{download_url}" target="_blank" rel="noopener" download>'
         f"{file_name}</a><br>"
-        "※ 다운로드 폴더에 저장되었습니다."
+        '<strong>서명후 제출해주세요 홈페이지에서 출결작성클릭후 파일업로드해주세요/출결작성 업로드:</strong> '
+        '<a href="https://lms.chunjae-it-edu.com/attend/student/new" target="_blank" rel="noopener">https://lms.chunjae-it-edu.com/attend/student/new</a>'
     )
     return {"answer": message_html}
 
@@ -558,6 +616,49 @@ def _download_file(file_name: str):
             "Expires": "0",
         },
     )
+
+# 간편 이동/로그인 브릿지
+@app.get("/go")
+def go(url: str):
+    try:
+        target = url.strip()
+        if not target:
+            return PlainTextResponse("Bad Request", status_code=400)
+
+        u = urlparse(target)
+        if not u.scheme:
+            # 상대/스킴 없는 경우 http 가정하지 말고 그대로 보여주기
+            login_candidates = []
+        else:
+            base = f"{u.scheme}://{u.netloc}"
+            # 보편적인 로그인 경로 추정
+            guess_login = base + "/login"
+            # 흔한 리다이렉트 파라미터 시도 링크 구성
+            params = ["redirect", "next", "returnUrl", "return_url", "continue", "dest", "to", "url"]
+            login_candidates = [
+                f"{guess_login}?" + urlencode({p: target}) for p in params
+            ] + [guess_login]
+
+        # 단순한 안내 HTML (동일 탭/새 탭 선택 제공)
+        html = [
+            "<!doctype html><meta charset=\"utf-8\">",
+            "<title>이동 중…</title>",
+            "<style>body{font:14px/1.6 system-ui,apple-system,Segoe UI,Roboto,sans-serif;padding:24px}a.btn{display:inline-block;margin:6px 6px 0 0;padding:8px 12px;border-radius:8px;background:#111;color:#fff;text-decoration:none} .hint{color:#666;margin-top:10px}</style>",
+            f"<h3>자료 페이지로 이동합니다</h3>",
+            f"<p>대상 URL: <code>{target}</code></p>",
+            f"<p><a class=\"btn\" href=\"{target}\" target=\"_self\" rel=\"noopener\">바로 이동</a>",
+            f"<a class=\"btn\" href=\"{target}\" target=\"_blank\" rel=\"noopener\">새 탭으로</a></p>",
+        ]
+        if login_candidates:
+            html.append("<p class=\"hint\">로그인이 필요한 경우 아래 로그인 경유 링크도 시도해보세요.</p>")
+            html.append("<ul>")
+            for lc in login_candidates:
+                html.append(f"<li><a href=\"{lc}\">{lc}</a></li>")
+            html.append("</ul>")
+
+        return Response("\n".join(html), media_type="text/html; charset=utf-8")
+    except Exception as e:
+        return PlainTextResponse(f"go error: {e}", status_code=500)
 
 # 별칭/오경로 대응
 @app.get("/assets/script.js")
